@@ -110,8 +110,6 @@ const CustomAreaTooltip = ({ active, payload, label }: any) => {
     const fullName = dataPoint?.fullName || label;
     const isCardCycleMonth = dataPoint?.isCardCycleMonth;
     const activeCardsInCycle: string[] = dataPoint?.activeCardsInCycle || [];
-    const subscriptionsTotal: number = dataPoint?.subscriptionsTotal || 0;
-    const subscriptionNames: string[] = dataPoint?.subscriptionNames || [];
 
     return (
       <div className="liquid-glass-tooltip p-3.5 rounded-2xl text-[#FAFBF6] space-y-1.5 z-50 min-w-[230px]">
@@ -134,12 +132,6 @@ const CustomAreaTooltip = ({ active, payload, label }: any) => {
             </p>
           ))}
         </div>
-        {subscriptionsTotal > 0 && (
-          <div className="pt-1.5 mt-1 border-t border-white/10 text-[10px] text-white/75 flex items-center justify-between gap-2">
-            <span>Assinaturas previstas, ainda não lançadas ({subscriptionNames.join(', ')}):</span>
-            <span className="font-bold text-[#C4C240]">+{formatCurrency(subscriptionsTotal)}</span>
-          </div>
-        )}
       </div>
     );
   }
