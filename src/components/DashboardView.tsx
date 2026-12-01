@@ -33,6 +33,7 @@ import {
 import { MonthSummaryData, Transaction, CreditCardSheet, Subscription, AIRecommendation, TaxSettings } from '../types';
 import { formatCurrency, formatPercent, formatDateBR } from '../utils/formatters';
 import { getTransactionAllocatedMonthLabel, calculateEffectiveInvoiceDate } from '../utils/sheetParser';
+import { transactionMatchesSubscription } from '../utils/subscriptions';
 import { Receipt } from 'lucide-react';
 
 const MONTH_ORDER: Record<string, number> = {
@@ -135,7 +136,7 @@ const CustomAreaTooltip = ({ active, payload, label }: any) => {
         </div>
         {subscriptionsTotal > 0 && (
           <div className="pt-1.5 mt-1 border-t border-white/10 text-[10px] text-white/75 flex items-center justify-between gap-2">
-            <span>Assinaturas ({subscriptionNames.join(', ')}):</span>
+            <span>Assinaturas previstas, ainda não lançadas ({subscriptionNames.join(', ')}):</span>
             <span className="font-bold text-[#C4C240]">+{formatCurrency(subscriptionsTotal)}</span>
           </div>
         )}
@@ -475,7 +476,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         if (!subNameLower) return;
 
         const matchingTransactions = monthTransactions.filter(
-          (tx) => tx.type === 'expense' && (tx.description || '').toLowerCase().includes(subNameLower)
+          (tx) => tx.type === 'expense' && transactionMatchesSubscription(tx.description || '', sub.serviceName)
         );
         const personalMonthlyPrice = sub.personalMonthlyPrice ?? sub.monthlyPrice;
 
