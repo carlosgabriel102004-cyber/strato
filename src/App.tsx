@@ -838,6 +838,8 @@ export function App() {
                 selectedMonth={selectedMonth}
                 onMonthChange={setSelectedMonth}
                 monthsList={monthsList}
+                subscriptions={subscriptions}
+                creditCards={creditCards}
               />
             )}
 

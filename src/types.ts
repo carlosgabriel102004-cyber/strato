@@ -19,6 +19,7 @@ export interface Transaction {
   effectiveMonthLabel?: string; // Mês de competência da fatura (ex: "Agosto 2026")
   isCreditCard?: boolean;
   cardName?: string;
+  isProjectedSubscription?: boolean; // assinatura prevista, ainda não lançada (só exibição)
   invoiceDueDateStr?: string; // Data formatada do vencimento (ex: "08/08/2026")
 }
 

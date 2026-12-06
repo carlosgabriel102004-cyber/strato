@@ -51,3 +51,64 @@ export function subscriptionPriceForMonth(
   if (sub.nextMonthlyPrice && sub.nextPriceFrom && monthKey >= sub.nextPriceFrom.slice(0, 7)) return sub.nextMonthlyPrice;
   return sub.monthlyPrice;
 }
+
+/**
+ * Assinaturas previstas: as cobranças de assinaturas ativas, de hoje em diante, que ainda não
+ * foram lançadas no extrato. Servem só para mostrar (marcadas como previstas); nada é gravado.
+ * Gera as cobranças do mês pedido e dos dois anteriores, porque no cartão uma cobrança pode
+ * cair na fatura de um mês seguinte; quem chama filtra pelo mês da compra ou da fatura.
+ */
+export function projectedSubscriptionCharges<T extends { type: string; description: string; date: string }>(
+  subscriptions: Array<{
+    id: string;
+    serviceName: string;
+    monthlyPrice: number;
+    nextMonthlyPrice?: number;
+    nextPriceFrom?: string;
+    paymentCard: string;
+    renewalDay: number;
+    active: boolean;
+    status?: string;
+  }>,
+  transactions: T[],
+  year: number,
+  month: number, // 1..12
+  todayIso: string,
+  toInvoice: (purchaseIso: string, paymentMethod: string) => Record<string, unknown>
+) {
+  const out: Array<Record<string, unknown>> = [];
+  const monthStartToday = `${todayIso.slice(0, 7)}-01`;
+  for (const sub of subscriptions) {
+    if (!(sub.active || sub.status === 'ativa') || !(sub.monthlyPrice > 0)) continue;
+    for (let back = 2; back >= 0; back--) {
+      const first = new Date(year, month - 1 - back, 1);
+      const y = first.getFullYear();
+      const m = first.getMonth() + 1;
+      const monthKey = `${y}-${String(m).padStart(2, '0')}`;
+      const lastDay = new Date(y, m, 0).getDate();
+      const day = Math.min(Math.max(Math.floor(sub.renewalDay || 1), 1), lastDay);
+      const iso = `${monthKey}-${String(day).padStart(2, '0')}`;
+      if (iso < monthStartToday) continue; // meses passados: só o que foi lançado
+      const alreadyPosted = transactions.some(
+        (tx) => tx.type === 'expense' && (tx.date || '').startsWith(monthKey) && transactionMatchesSubscription(tx.description, sub.serviceName)
+      );
+      if (alreadyPosted) continue;
+      const paymentMethod = sub.paymentCard || 'PIX';
+      out.push({
+        id: `prevista-${sub.id}-${monthKey}`,
+        date: iso,
+        description: sub.serviceName,
+        category: 'Assinaturas',
+        amount: subscriptionPriceForMonth(sub, monthKey),
+        type: 'expense',
+        paymentMethod,
+        account: '',
+        sourceSheet: 'Assinaturas',
+        status: 'pendente',
+        isProjectedSubscription: true,
+        ...toInvoice(iso, paymentMethod),
+      });
+    }
+  }
+  return out;
+}

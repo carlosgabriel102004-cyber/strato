@@ -14,9 +14,10 @@ import {
   ChevronRight,
   Calendar,
 } from 'lucide-react';
-import { Transaction, TransactionType } from '../types';
+import { Transaction, TransactionType, Subscription, CreditCardSheet } from '../types';
+import { projectedSubscriptionCharges } from '../utils/subscriptions';
 import { formatCurrency, formatDateBR } from '../utils/formatters';
-import { getTransactionAllocatedMonthLabel, getMonthLabelFromIsoDate, getCurrentMonthLabel } from '../utils/sheetParser';
+import { getTransactionAllocatedMonthLabel, getMonthLabelFromIsoDate, getCurrentMonthLabel, calculateEffectiveInvoiceDate } from '../utils/sheetParser';
 import { CustomSelect } from './CustomSelect';
 
 interface ExtratoViewProps {
@@ -25,6 +26,8 @@ interface ExtratoViewProps {
   selectedMonth: string;
   onMonthChange?: (month: string) => void;
   monthsList?: string[];
+  subscriptions?: Subscription[];
+  creditCards?: CreditCardSheet[];
 }
 
 const DEFAULT_MONTHS_LIST = [
@@ -48,6 +51,8 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
   selectedMonth,
   onMonthChange,
   monthsList = DEFAULT_MONTHS_LIST,
+  subscriptions = [],
+  creditCards = [],
 }) => {
   const currentMonthLabel = getCurrentMonthLabel();
 
@@ -95,7 +100,22 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
   const paymentMethods = Array.from(new Set(transactions.map((t) => t.paymentMethod || 'PIX'))).filter(Boolean);
   const daysInMonth = Array.from({ length: 31 }, (_, i) => (i + 1).toString().padStart(2, '0'));
 
-  const filteredTransactions = transactions.filter((tx) => {
+  // Assinaturas previstas do mês (ainda não lançadas): aparecem marcadas, não entram nos totais.
+  const projectedSubs: Transaction[] = React.useMemo(() => {
+    if (filterMonthScope !== 'selecionado') return [];
+    const [monthName, yearText] = selectedMonth.trim().split(/\s+/);
+    const months = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const monthNumber = months.indexOf((monthName || '').toLowerCase()) + 1;
+    const year = Number(yearText);
+    if (!monthNumber || !Number.isFinite(year)) return [];
+    const todayIso = new Date().toLocaleDateString('sv-SE');
+    return projectedSubscriptionCharges(subscriptions, transactions, year, monthNumber, todayIso, (iso, method) => {
+      const t = calculateEffectiveInvoiceDate(iso, '', method, creditCards);
+      return { effectiveExpenseDate: t.effectiveExpenseDate, effectiveMonthLabel: t.effectiveMonthLabel, isCreditCard: t.isCreditCard, cardName: t.cardName, invoiceDueDateStr: t.invoiceDueDateStr };
+    }) as unknown as Transaction[];
+  }, [subscriptions, transactions, selectedMonth, filterMonthScope, creditCards]);
+
+  const filteredTransactions = [...transactions, ...projectedSubs].filter((tx) => {
     // Golden Rule Month Filter
     let matchesMonth = true;
     if (filterMonthScope === 'selecionado') {
@@ -154,11 +174,11 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
   );
 
   const totalIncomeInView = filteredTransactions
-    .filter((t) => t.type === 'income')
+    .filter((t) => t.type === 'income' && !t.isProjectedSubscription)
     .reduce((acc, t) => acc + t.amount, 0);
 
   const totalExpenseInView = filteredTransactions
-    .filter((t) => t.type === 'expense')
+    .filter((t) => t.type === 'expense' && !t.isProjectedSubscription)
     .reduce((acc, t) => acc + t.amount, 0);
 
   // Group transactions by date for Pluggy layout
@@ -588,7 +608,7 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
                     {dayTxs.map((tx) => (
                       <div
                         key={tx.id}
-                        className="flex items-center justify-between p-3.5 sm:p-4 hover:bg-[#FAFBF6]/80 transition-all group"
+                        className={`flex items-center justify-between p-3.5 sm:p-4 hover:bg-[#FAFBF6]/80 transition-all group ${tx.isProjectedSubscription ? 'opacity-60' : ''}`}
                       >
                         {/* Left: Icon & Description & Subtitle Metadata */}
                         <div className="flex items-center gap-3 sm:gap-4 min-w-0 pr-2">
@@ -613,13 +633,22 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
                           <div className="min-w-0">
                             <div className="font-extrabold text-xs sm:text-sm text-[#11310C] truncate">
                               {tx.description}
+                              {tx.isProjectedSubscription && (
+                                <span className="ml-1.5 align-middle text-[9px] font-bold uppercase tracking-wider text-[#11310C]/70 border border-dashed border-[#11310C]/30 px-1.5 py-0.5 rounded">
+                                  Prevista
+                                </span>
+                              )}
                             </div>
                             {/* Metadata Subtitle Tags */}
                             <div className="flex items-center gap-1.5 mt-0.5 flex-wrap text-[10px] sm:text-[11px] text-[#11310C]/60 font-medium">
-                              <span className="font-bold text-[#11310C] px-1.5 py-0.5 rounded bg-[#11310C]/08">
-                                {tx.account || 'Geral'}
-                              </span>
-                              <span>·</span>
+                              {!tx.isProjectedSubscription && (
+                                <>
+                                  <span className="font-bold text-[#11310C] px-1.5 py-0.5 rounded bg-[#11310C]/08">
+                                    {tx.account || 'Geral'}
+                                  </span>
+                                  <span>·</span>
+                                </>
+                              )}
                               <span className="font-semibold text-[#11310C] px-1.5 py-0.5 rounded bg-[#C4C240]/25">
                                 {tx.paymentMethod || 'PIX'}
                               </span>
@@ -682,7 +711,7 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
               <tbody className="divide-y divide-[#11310C]/5 font-semibold">
                 {sortedFilteredTransactions.length > 0 ? (
                   sortedFilteredTransactions.map((tx) => (
-                    <tr key={tx.id} className="hover:bg-white/80 transition-all">
+                    <tr key={tx.id} className={`hover:bg-white/80 transition-all ${tx.isProjectedSubscription ? 'opacity-60' : ''}`}>
                       <td className="py-3.5 px-2 text-[#11310C]/80 font-mono text-[11px] whitespace-nowrap">
                         <div>{formatDateBR(tx.date)}</div>
                         {tx.isCreditCard && tx.invoiceDueDateStr && (
@@ -713,6 +742,11 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
                             )}
                           </div>
                           <span className="font-extrabold text-[#11310C]">{tx.description}</span>
+                          {tx.isProjectedSubscription && (
+                            <span className="text-[9px] font-bold uppercase tracking-wider text-[#11310C]/70 border border-dashed border-[#11310C]/30 px-1.5 py-0.5 rounded">
+                              Prevista
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="py-3.5 px-2 whitespace-nowrap">
