@@ -388,6 +388,11 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                     <span className="text-[10px] text-[#11310C]/60 font-semibold">
                       {personalMonthlyPrice < sub.monthlyPrice ? `sua parte de ${formatCurrency(sub.monthlyPrice)}` : 'por mês'}
                     </span>
+                    {sub.nextMonthlyPrice && sub.nextPriceFrom && (
+                      <span className="text-[10px] text-[#11310C]/60 block">
+                        {formatCurrency(sub.nextMonthlyPrice)} a partir de {sub.nextPriceFrom.split('-').reverse().join('/')}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -502,6 +507,8 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
               personal: editingSubscription.personalMonthlyPrice !== undefined ? moneyInput(editingSubscription.personalMonthlyPrice) : '',
               method: paymentOptions.some((o) => o.value === editingSubscription.paymentCard) ? editingSubscription.paymentCard : 'PIX',
               day: editingSubscription.renewalDay ? String(editingSubscription.renewalDay) : '',
+              nextAmount: editingSubscription.nextMonthlyPrice ? moneyInput(editingSubscription.nextMonthlyPrice) : '',
+              nextFrom: editingSubscription.nextPriceFrom || '',
             }
           : { method: 'PIX' }}
         fields={[
@@ -510,6 +517,8 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
           { name: 'personal', label: 'Sua parte (R$)', type: 'money', half: true, placeholder: 'se for dividida' },
           { name: 'method', label: 'Forma de pagamento', type: 'select', half: true, options: paymentOptions },
           { name: 'day', label: 'Dia de cobrança', type: 'number', half: true, placeholder: '1–31' },
+          { name: 'nextAmount', label: 'Novo valor (R$)', type: 'money', half: true, placeholder: 'se o preço mudar' },
+          { name: 'nextFrom', label: 'A partir de', type: 'date', half: true },
         ]}
         onClose={() => { setIsAddSubscriptionOpen(false); setEditingSubscription(null); }}
         onSubmit={async (v) => {
@@ -518,7 +527,9 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
           const monthlyPrice = parseMoney(v.amount);
           const personal = v.personal ? parseMoney(v.personal) : null;
           if (personal !== null && personal > monthlyPrice) throw new Error('A sua parte não pode ser maior que o valor mensal.');
-          const charge = { serviceName: v.name.trim(), monthlyPrice, paymentMethod: v.method || 'PIX', renewalDay: day, personalMonthlyPrice: personal };
+          const nextMonthlyPrice = v.nextAmount ? parseMoney(v.nextAmount) : null;
+          if (nextMonthlyPrice && !v.nextFrom) throw new Error('Informe a partir de quando vale o novo valor.');
+          const charge = { serviceName: v.name.trim(), monthlyPrice, paymentMethod: v.method || 'PIX', renewalDay: day, personalMonthlyPrice: personal, nextMonthlyPrice, nextPriceFrom: nextMonthlyPrice ? v.nextFrom : null };
           if (editingSubscription && onUpdateSubscription) await onUpdateSubscription(editingSubscription.id, charge);
           else await onAddRecurringCharge(charge);
         }}

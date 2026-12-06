@@ -47,6 +47,8 @@ export interface Subscription {
   active: boolean; // Computed from status === 'ativa'
   cancelRecommendation?: boolean;
   personalMonthlyPrice?: number;
+  nextMonthlyPrice?: number; // novo valor a partir de nextPriceFrom (ex.: fim da promoção)
+  nextPriceFrom?: string; // AAAA-MM-DD
 }
 
 export interface SubscriptionMonthPayment {
@@ -206,6 +208,8 @@ export interface NewRecurringCharge {
   paymentMethod: string;
   renewalDay: number | null;
   personalMonthlyPrice?: number | null;
+  nextMonthlyPrice?: number | null;
+  nextPriceFrom?: string | null;
 }
 
 export interface CurrencyExchange {

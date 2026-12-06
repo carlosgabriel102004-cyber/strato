@@ -50,7 +50,7 @@ export async function loadFinanceData() {
   // Assinaturas: Status | Valor | Descrição | Cartão | Data de cobrança | id | Valor pessoal
   rows['sheet-assinaturas'] = [
     ['Status', 'Valor', 'Descrição', 'Cartão', 'Data de cobrança', 'id', 'Valor pessoal'],
-    ...subscriptions.map((s) => [s.active ? 'Ativa' : 'Pausada', str(s.monthly_price), str(s.service_name), str(s.payment_method), s.renewal_day ? `dia ${s.renewal_day}` : '', str(s.id), str(s.personal_monthly_price)]),
+    ...subscriptions.map((s) => [s.active ? 'Ativa' : 'Pausada', str(s.monthly_price), str(s.service_name), str(s.payment_method), s.renewal_day ? `dia ${s.renewal_day}` : '', str(s.id), str(s.personal_monthly_price), str(s.next_monthly_price), str(s.next_price_from)]),
   ];
 
   // Saldos: Data | Mês | <one column per account>
@@ -179,6 +179,8 @@ export interface SubscriptionInput {
   paymentMethod: string;
   renewalDay: number | null;
   personalMonthlyPrice?: number | null;
+  nextMonthlyPrice?: number | null;
+  nextPriceFrom?: string | null;
 }
 
 const subscriptionRow = (sub: SubscriptionInput) => ({
@@ -187,6 +189,8 @@ const subscriptionRow = (sub: SubscriptionInput) => ({
   payment_method: sub.paymentMethod,
   renewal_day: sub.renewalDay,
   personal_monthly_price: sub.personalMonthlyPrice ?? null,
+  next_monthly_price: sub.nextMonthlyPrice ?? null,
+  next_price_from: sub.nextMonthlyPrice ? sub.nextPriceFrom || null : null,
 });
 
 export async function insertSubscription(sub: SubscriptionInput) {

@@ -42,3 +42,12 @@ export function transactionMatchesSubscription(description: string, serviceName:
   const descWords = new Set(plainWords(description));
   return required.every((w) => descWords.has(w));
 }
+
+/** Valor da assinatura num mês (AAAA-MM): troca para o novo valor a partir do mês de nextPriceFrom. */
+export function subscriptionPriceForMonth(
+  sub: { monthlyPrice: number; nextMonthlyPrice?: number; nextPriceFrom?: string },
+  monthKey: string
+): number {
+  if (sub.nextMonthlyPrice && sub.nextPriceFrom && monthKey >= sub.nextPriceFrom.slice(0, 7)) return sub.nextMonthlyPrice;
+  return sub.monthlyPrice;
+}

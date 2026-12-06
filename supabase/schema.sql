@@ -33,6 +33,8 @@ create table public.subscriptions (
   service_name text not null,
   monthly_price numeric(14,2) not null default 0,
   personal_monthly_price numeric(14,2),
+  next_monthly_price numeric(14,2), -- novo valor a partir de next_price_from (ex.: fim da promoção)
+  next_price_from date,
   payment_method text not null default '',
   renewal_day smallint check (renewal_day between 1 and 31),
   active boolean not null default true,

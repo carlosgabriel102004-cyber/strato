@@ -1,7 +1,7 @@
 import { FilterMenu } from './FilterMenu';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useCdi } from '../lib/useCdi';
-import { monthYield, isBusinessDay } from '../lib/cdiYield';
+import { monthYield, isBusinessDay, parseMonthLabel } from '../lib/cdiYield';
 import { motion } from 'motion/react';
 import {
   TrendingUp,
@@ -33,7 +33,7 @@ import {
 import { MonthSummaryData, Transaction, CreditCardSheet, Subscription, AIRecommendation, TaxSettings } from '../types';
 import { formatCurrency, formatPercent, formatDateBR } from '../utils/formatters';
 import { getTransactionAllocatedMonthLabel, calculateEffectiveInvoiceDate } from '../utils/sheetParser';
-import { transactionMatchesSubscription } from '../utils/subscriptions';
+import { transactionMatchesSubscription, subscriptionPriceForMonth } from '../utils/subscriptions';
 import { Receipt } from 'lucide-react';
 
 const MONTH_ORDER: Record<string, number> = {
@@ -472,7 +472,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           (tx) => tx.type === 'expense' && transactionMatchesSubscription(tx.description || '', sub.serviceName)
         );
         // Valor cheio: a parte dos outros entra como reembolso e abate o gasto.
-        const personalMonthlyPrice = sub.monthlyPrice;
+        const ymSub = parseMonthLabel(m);
+        const personalMonthlyPrice = ymSub
+          ? subscriptionPriceForMonth(sub, `${ymSub.y}-${String(ymSub.m).padStart(2, '0')}`)
+          : sub.monthlyPrice;
 
         if (matchingTransactions.length > 0) {
           // Shared subscriptions are charged at the full price in the ledger;
