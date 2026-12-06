@@ -140,7 +140,7 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
                       : 'text-[#11310C]/70 hover:text-[#11310C]'
                   }`}
                 >
-                  <ArrowDownRight className="w-4 h-4 text-white" />
+                  <ArrowDownRight className="w-4 h-4 text-[#E8402A]" />
                   <span>Saída</span>
                 </button>
 
