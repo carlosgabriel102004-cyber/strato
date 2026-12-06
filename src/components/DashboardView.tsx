@@ -451,6 +451,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             monthTransactions.push(tx);
             if (tx.type === 'income') txIncome += tx.amount;
             else if (tx.type === 'expense') txExpenses += tx.amount;
+            else if (tx.type === 'reembolso') txExpenses -= tx.amount; // reembolso abate o gasto
           }
         });
         if (hasTx) {
@@ -470,7 +471,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         const matchingTransactions = monthTransactions.filter(
           (tx) => tx.type === 'expense' && transactionMatchesSubscription(tx.description || '', sub.serviceName)
         );
-        const personalMonthlyPrice = sub.personalMonthlyPrice ?? sub.monthlyPrice;
+        // Valor cheio: a parte dos outros entra como reembolso e abate o gasto.
+        const personalMonthlyPrice = sub.monthlyPrice;
 
         if (matchingTransactions.length > 0) {
           // Shared subscriptions are charged at the full price in the ledger;
@@ -610,7 +612,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       return ms >= sevenDaysAgoMs && ms <= latestMs;
     });
     displayIncome = weekTxs.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-    displayExpenses = weekTxs.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+    displayExpenses = weekTxs.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount : t.type === 'reembolso' ? -t.amount : 0), 0);
     displayLeftover = displayIncome - displayExpenses;
   } else if (timeRange === '3-meses') {
     periodLabel = 'nos 3 Mêses';
@@ -633,7 +635,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       return ms >= startMs && ms <= endMs;
     });
     displayIncome = customTxs.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-    displayExpenses = customTxs.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+    displayExpenses = customTxs.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount : t.type === 'reembolso' ? -t.amount : 0), 0);
     displayLeftover = displayIncome - displayExpenses;
   }
 

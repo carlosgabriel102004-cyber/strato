@@ -313,6 +313,7 @@ export function App() {
                   if (allocatedMonth === mKey) {
                     if (tx.type === 'income') monthIncome += tx.amount;
                     else if (tx.type === 'expense') monthExpenses += tx.amount;
+                    else if (tx.type === 'reembolso') monthExpenses -= tx.amount; // reembolso abate o gasto
                   }
                 });
               }
@@ -360,6 +361,7 @@ export function App() {
                   if (allocatedMonth === mKey) {
                     if (tx.type === 'income') monthIncome += tx.amount;
                     else if (tx.type === 'expense') monthExpenses += tx.amount;
+                    else if (tx.type === 'reembolso') monthExpenses -= tx.amount; // reembolso abate o gasto
                   }
                 });
               }
@@ -389,6 +391,7 @@ export function App() {
                 if (allocated === 'Setembro 2026') {
                   if (tx.type === 'income') sIncome += tx.amount;
                   else if (tx.type === 'expense') sExpenses += tx.amount;
+                  else if (tx.type === 'reembolso') sExpenses -= tx.amount;
                 }
               });
             }

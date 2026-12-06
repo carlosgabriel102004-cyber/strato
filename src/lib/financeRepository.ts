@@ -91,7 +91,8 @@ export async function loadFinanceData() {
     usdRate: quotes.usdRate ?? undefined,
     sourceMessage: 'Sincronizado com o banco de dados (Supabase)',
   });
-  applySharedSubscriptionShares(data);
+  // A parte dos outros nas assinaturas divididas agora entra como reembolso (abate o gasto),
+  // então o valor cheio fica no extrato.
   const autoPayIds = new Set(cards.filter((c) => c.auto_pay).map((c) => String(c.id)));
   data.cards = (data.cards || []).map((card: any) => ({ ...card, autoPay: autoPayIds.has(String(card.id)) }));
   data.balanceAccounts = accounts.map((a: any) => ({

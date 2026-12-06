@@ -1,5 +1,5 @@
-// 'reembolso': money that only offsets a shared cost (e.g. someone paying their part of a
-// subscription). Kept in the statement for control, never counted as income or expense.
+// 'reembolso': money that only offsets a cost (e.g. someone paying their part of a subscription
+// or of a purchase). Never counted as income; it is subtracted from the expenses of its month.
 export type TransactionType = 'income' | 'expense' | 'investment' | 'reembolso';
 
 export interface Transaction {
