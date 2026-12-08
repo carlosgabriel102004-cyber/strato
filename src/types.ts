@@ -20,6 +20,7 @@ export interface Transaction {
   isCreditCard?: boolean;
   cardName?: string;
   isProjectedSubscription?: boolean; // assinatura prevista, ainda não lançada (só exibição)
+  cashbackAmount?: number; // cashback da fatura do cartão sobre esta compra (abate o gasto)
   invoiceDueDateStr?: string; // Data formatada do vencimento (ex: "08/08/2026")
 }
 
@@ -35,6 +36,7 @@ export interface CreditCardSheet {
   status?: 'aberta' | 'fechada';
   isPaid?: boolean;
   autoPay?: boolean; // invoice paid by automatic debit: no payment reminder
+  cashbackPct?: number; // desconto/cashback ao pagar a fatura (ex.: 1 = 1%), abate o gasto
 }
 
 export interface Subscription {

@@ -254,6 +254,12 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                       {formatCurrency(card.currentInvoice)}
                     </span>
                   </div>
+                  {(card.cashbackPct || 0) > 0 && card.currentInvoice > 0 && (
+                    <div className="flex items-center justify-between text-[11px] text-[#11310C]/60">
+                      <span>{String(card.cashbackPct).replace('.', ',')}% de cashback no pagamento</span>
+                      <span className="font-semibold text-emerald-800">− {formatCurrency(card.currentInvoice * (card.cashbackPct || 0) / 100)}</span>
+                    </div>
+                  )}
                   <div className="w-full bg-[#11310C]/8 h-1 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full ${isPaid ? 'bg-[#11310C]/40' : 'bg-[#11310C]'}`}

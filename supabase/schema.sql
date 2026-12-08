@@ -164,6 +164,7 @@ alter table public.transactions
 
 -- Card invoices: automatic debit flag and paid invoices per month
 alter table public.cards add column auto_pay boolean not null default false;
+alter table public.cards add column cashback_pct numeric(5,2) not null default 0; -- desconto/cashback ao pagar a fatura (ex.: 1 = 1%), abate o gasto
 create table public.card_invoice_payments (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete cascade default auth.uid(),

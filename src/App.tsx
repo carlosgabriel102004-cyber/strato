@@ -312,7 +312,7 @@ export function App() {
                   const allocatedMonth = getTransactionAllocatedMonthLabel(tx);
                   if (allocatedMonth === mKey) {
                     if (tx.type === 'income') monthIncome += tx.amount;
-                    else if (tx.type === 'expense') monthExpenses += tx.amount;
+                    else if (tx.type === 'expense') monthExpenses += tx.amount - (tx.cashbackAmount || 0);
                     else if (tx.type === 'reembolso') monthExpenses -= tx.amount; // reembolso abate o gasto
                   }
                 });
@@ -360,7 +360,7 @@ export function App() {
                   const allocatedMonth = getTransactionAllocatedMonthLabel(tx);
                   if (allocatedMonth === mKey) {
                     if (tx.type === 'income') monthIncome += tx.amount;
-                    else if (tx.type === 'expense') monthExpenses += tx.amount;
+                    else if (tx.type === 'expense') monthExpenses += tx.amount - (tx.cashbackAmount || 0);
                     else if (tx.type === 'reembolso') monthExpenses -= tx.amount; // reembolso abate o gasto
                   }
                 });
@@ -390,7 +390,7 @@ export function App() {
                 const allocated = getTransactionAllocatedMonthLabel(tx);
                 if (allocated === 'Setembro 2026') {
                   if (tx.type === 'income') sIncome += tx.amount;
-                  else if (tx.type === 'expense') sExpenses += tx.amount;
+                  else if (tx.type === 'expense') sExpenses += tx.amount - (tx.cashbackAmount || 0);
                   else if (tx.type === 'reembolso') sExpenses -= tx.amount;
                 }
               });

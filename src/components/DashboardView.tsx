@@ -442,7 +442,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       // Preço do mês da cobrança (o preço pode ter mudado com o tempo).
       const price = subscriptionPriceForMonth(sub, chargeMonth);
       if (price > 0) {
-        total += price;
+        const card = (creditCards || []).find((c) => c.name === sub.paymentCard);
+        total += price * (1 - (card?.cashbackPct || 0) / 100);
         names.push(sub.serviceName);
       }
     });
@@ -477,7 +478,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             hasTx = true;
             monthTransactions.push(tx);
             if (tx.type === 'income') txIncome += tx.amount;
-            else if (tx.type === 'expense') txExpenses += tx.amount;
+            else if (tx.type === 'expense') txExpenses += tx.amount - (tx.cashbackAmount || 0);
             else if (tx.type === 'reembolso') txExpenses -= tx.amount; // reembolso abate o gasto
           }
         });
@@ -609,7 +610,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       return ms >= sevenDaysAgoMs && ms <= latestMs;
     });
     displayIncome = weekTxs.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-    displayExpenses = weekTxs.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount : t.type === 'reembolso' ? -t.amount : 0), 0);
+    displayExpenses = weekTxs.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount - (t.cashbackAmount || 0) : t.type === 'reembolso' ? -t.amount : 0), 0);
     displayLeftover = displayIncome - displayExpenses;
   } else if (timeRange === '3-meses') {
     periodLabel = 'nos 3 Mêses';
@@ -632,7 +633,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       return ms >= startMs && ms <= endMs;
     });
     displayIncome = customTxs.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-    displayExpenses = customTxs.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount : t.type === 'reembolso' ? -t.amount : 0), 0);
+    displayExpenses = customTxs.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount - (t.cashbackAmount || 0) : t.type === 'reembolso' ? -t.amount : 0), 0);
     displayLeftover = displayIncome - displayExpenses;
   }
 

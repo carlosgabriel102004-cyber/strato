@@ -222,6 +222,7 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
                     'Transporte',
                     'Saúde',
                     'Dívidas & Habitação',
+                    'Cashback',
                   ]}
                 />
               </div>

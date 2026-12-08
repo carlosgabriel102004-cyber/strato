@@ -94,7 +94,23 @@ export async function loadFinanceData() {
   // A parte dos outros nas assinaturas divididas agora entra como reembolso (abate o gasto),
   // então o valor cheio fica no extrato.
   const autoPayIds = new Set(cards.filter((c) => c.auto_pay).map((c) => String(c.id)));
-  data.cards = (data.cards || []).map((card: any) => ({ ...card, autoPay: autoPayIds.has(String(card.id)) }));
+  const cashbackById = new Map(cards.map((c) => [String(c.id), Number(c.cashback_pct) || 0]));
+  data.cards = (data.cards || []).map((card: any) => ({
+    ...card,
+    autoPay: autoPayIds.has(String(card.id)),
+    cashbackPct: cashbackById.get(String(card.id)) || 0,
+  }));
+  // Cartão com cashback no pagamento da fatura (ex.: PicPay PJ, 1%): cada compra nele custa
+  // esse tanto a menos. A fatura continua com o valor cheio; só o gasto diminui.
+  const cashbackByName = new Map<string, number>(
+    (data.cards || []).filter((c: any) => c.cashbackPct > 0).map((c: any) => [String(c.name), c.cashbackPct])
+  );
+  if (cashbackByName.size) {
+    data.transactions = (data.transactions || []).map((tx: any) => {
+      const pct = tx.type === 'expense' && tx.isCreditCard && tx.cardName ? cashbackByName.get(tx.cardName) : undefined;
+      return pct ? { ...tx, cashbackAmount: Math.round(tx.amount * pct) / 100 } : tx;
+    });
+  }
   data.balanceAccounts = accounts.map((a: any) => ({
     id: String(a.id),
     name: str(a.name),
