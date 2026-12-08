@@ -439,7 +439,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       if (start && chargeMonth < start.slice(0, 7)) return;
       // A cobrança desse mês já foi lançada (talvez paga de outro jeito, ex.: PIX antes de passar para o cartão).
       if ((recentTransactions || []).some((tx) => tx.type === 'expense' && (tx.date || '').startsWith(chargeMonth) && transactionMatchesSubscription(tx.description || '', sub.serviceName))) return;
-      const price = ym ? subscriptionPriceForMonth(sub, `${ym.y}-${String(ym.m).padStart(2, '0')}`) : sub.monthlyPrice;
+      // Preço do mês da cobrança (o preço pode ter mudado com o tempo).
+      const price = subscriptionPriceForMonth(sub, chargeMonth);
       if (price > 0) {
         total += price;
         names.push(sub.serviceName);

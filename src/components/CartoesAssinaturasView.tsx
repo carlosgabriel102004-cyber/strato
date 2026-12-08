@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { CreditCardSheet, Subscription, SubscriptionMonthPayment, Transaction } from '../types';
 import { formatCurrency } from '../utils/formatters';
-import { getSubscriptionPaymentKey, transactionMatchesSubscription } from '../utils/subscriptions';
+import { getSubscriptionPaymentKey, transactionMatchesSubscription, subscriptionPriceForMonth } from '../utils/subscriptions';
 import { getMonthLabelFromIsoDate, getTransactionAllocatedMonthLabel } from '../utils/sheetParser';
 import { NewRecurringCharge } from '../types';
 
@@ -132,7 +132,10 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
   const pausedSubs = sortedSubscriptions.filter((s) => s.status === 'pausada' || !s.active);
 
   const totalInvoices = creditCards.reduce((acc, c) => acc + (c.isPaid ? 0 : c.currentInvoice), 0);
-  const getPersonalMonthlyPrice = (sub: Subscription) => sub.personalMonthlyPrice ?? sub.monthlyPrice;
+  // Valor de hoje: se o preço já mudou (ex.: Meli+ de 74,90 para 98,90), vale o novo.
+  const todayMonthKey = new Date().toLocaleDateString('sv-SE').slice(0, 7);
+  const currentPrice = (sub: Subscription) => subscriptionPriceForMonth(sub, todayMonthKey);
+  const getPersonalMonthlyPrice = (sub: Subscription) => sub.personalMonthlyPrice ?? currentPrice(sub);
   const totalSubscriptionsMonthly = activeSubs.reduce((acc, s) => acc + getPersonalMonthlyPrice(s), 0);
   const totalPausedMonthly = pausedSubs.reduce((acc, s) => acc + getPersonalMonthlyPrice(s), 0);
 
@@ -346,7 +349,7 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
             const paymentRecord = manualRecord.paidDate || !postedTx ? manualRecord : { ...manualRecord, paidDate: postedTx.date };
             const paidFromLedger = !manualRecord.paidDate && Boolean(postedTx);
             const personalMonthlyPrice = getPersonalMonthlyPrice(sub);
-            const sharedMonthlyAmount = Math.max(0, sub.monthlyPrice - personalMonthlyPrice);
+            const sharedMonthlyAmount = Math.max(0, currentPrice(sub) - personalMonthlyPrice);
 
             return (
               <div
@@ -395,9 +398,9 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                       {formatCurrency(personalMonthlyPrice)}
                     </span>
                     <span className="text-[10px] text-[#11310C]/60 font-semibold">
-                      {personalMonthlyPrice < sub.monthlyPrice ? `sua parte de ${formatCurrency(sub.monthlyPrice)}` : 'por mês'}
+                      {personalMonthlyPrice < currentPrice(sub) ? `sua parte de ${formatCurrency(currentPrice(sub))}` : 'por mês'}
                     </span>
-                    {sub.nextMonthlyPrice && sub.nextPriceFrom && (
+                    {sub.nextMonthlyPrice && sub.nextPriceFrom && sub.nextPriceFrom.slice(0, 7) > todayMonthKey && (
                       <span className="text-[10px] text-[#11310C]/60 block">
                         {formatCurrency(sub.nextMonthlyPrice)} a partir de {sub.nextPriceFrom.split('-').reverse().join('/')}
                       </span>

@@ -1,3 +1,4 @@
+import { subscriptionPriceForMonth } from './subscriptions';
 import { CreditCardSheet, Subscription, SubscriptionMonthPayment, Transaction } from '../types';
 import { getCardInvoicePaymentKey, getSubscriptionPaymentKey } from './subscriptions';
 
@@ -57,7 +58,7 @@ export function buildPaymentReminders(
       id: `subscription:${paymentKey}`,
       name: subscription.serviceName,
       kind: 'Conta recorrente',
-      amount: subscription.personalMonthlyPrice ?? subscription.monthlyPrice,
+      amount: subscription.personalMonthlyPrice ?? subscriptionPriceForMonth(subscription, new Date().toLocaleDateString('sv-SE').slice(0, 7)),
       dueDate: `${dueDate.getFullYear()}-${String(dueDate.getMonth() + 1).padStart(2, '0')}-${String(dueDate.getDate()).padStart(2, '0')}`,
       daysUntilDue: Math.round((dueDate.getTime() - todayAtMidnight.getTime()) / 86400000),
     });
