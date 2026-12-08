@@ -75,15 +75,16 @@ const getNextMonthLabel = (monthStr: string): string => {
   return `${MONTH_NAMES_FULL[monthNum]} ${year}`;
 };
 
-const subscriptionIsAllocatedToMonth = (
+/** Mês da cobrança (AAAA-MM) da assinatura que cai em targetMonth, ou null se nenhuma cai. */
+const subscriptionChargeMonthFor = (
   subscription: Subscription,
   targetMonth: string,
   creditCards: CreditCardSheet[]
-): boolean => {
+): string | null => {
   const [monthName, yearText] = targetMonth.trim().split(/\s+/);
   const monthNumber = MONTH_ORDER[(monthName || '').toLowerCase()];
   const year = Number(yearText);
-  if (!monthNumber || !Number.isFinite(year)) return false;
+  if (!monthNumber || !Number.isFinite(year)) return null;
 
   // A card charge can land in its due month or as much as two months later
   // when the charge happens after the closing date and the due day is earlier.
@@ -98,10 +99,10 @@ const subscriptionIsAllocatedToMonth = (
       subscription.paymentCard || 'PIX',
       creditCards
     );
-    if (timing.effectiveMonthLabel.toLowerCase() === targetMonth.toLowerCase()) return true;
+    if (timing.effectiveMonthLabel.toLowerCase() === targetMonth.toLowerCase()) return purchaseDate.slice(0, 7);
   }
 
-  return false;
+  return null;
 };
 
 const CustomAreaTooltip = ({ active, payload, label }: any) => {
@@ -431,8 +432,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     activeSubs.forEach((sub) => {
       if (!(sub.serviceName || '').trim()) return;
       if (monthTxs.some((tx) => tx.type === 'expense' && transactionMatchesSubscription(tx.description || '', sub.serviceName))) return;
+      const chargeMonth = subscriptionChargeMonthFor(sub, m, creditCards);
+      if (!chargeMonth) return;
+      // A cobrança desse mês já foi lançada (talvez paga de outro jeito, ex.: PIX antes de passar para o cartão).
+      if ((recentTransactions || []).some((tx) => tx.type === 'expense' && (tx.date || '').startsWith(chargeMonth) && transactionMatchesSubscription(tx.description || '', sub.serviceName))) return;
       const price = ym ? subscriptionPriceForMonth(sub, `${ym.y}-${String(ym.m).padStart(2, '0')}`) : sub.monthlyPrice;
-      if (price > 0 && subscriptionIsAllocatedToMonth(sub, m, creditCards)) {
+      if (price > 0) {
         total += price;
         names.push(sub.serviceName);
       }
