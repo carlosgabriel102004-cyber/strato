@@ -23,6 +23,7 @@ import {
   Tooltip,
   CartesianGrid,
   Cell,
+  LabelList,
 } from 'recharts';
 import { MonthSummaryData, SpreadsheetConnection, Investment, FinancialGoal } from '../types';
 import { formatCurrency } from '../utils/formatters';
@@ -112,6 +113,17 @@ const CustomBarTooltip = ({ active, payload, label, liveInvestmentsTotal = 0, in
             <span className="text-white/80">Dinheiro Total :</span>
             <span className="text-[#C4C240] font-black">{formatCurrency(baseTotal)}</span>
           </div>
+
+          {/* Diferença para o mês anterior */}
+          {typeof data.diff === 'number' && (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-white/80">Diferença do mês anterior :</span>
+              <span className={`font-black ${data.diff >= 0 ? 'text-emerald-300' : 'text-[#FF8A73]'}`}>
+                {data.diff >= 0 ? '+' : '−'}{formatCurrency(Math.abs(data.diff))}
+                {data.growth ? ` (${data.growth > 0 ? '+' : ''}${String(data.growth).replace('.', ',')}%)` : ''}
+              </span>
+            </div>
+          )}
 
           {/* 2. Total Consolidado (Dinheiro Total + Investimentos de Hoje) */}
           <div className="flex items-center justify-between gap-3 pt-1 border-t border-white/10">
@@ -422,7 +434,11 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
 
       // Calculate sequential growth based on the actual base totals
       let computedGrowth = 0;
+      let diffFromPrev: number | null = null;
       if (idx > 0) {
+        const prevWithAportes = withAportesTableRows[idx - 1]?.total;
+        const prevDisplay = includeAportes && prevWithAportes !== undefined ? prevWithAportes : tableRows[idx - 1]?.total;
+        if (prevDisplay !== undefined && prevDisplay > 0 && displayTotal > 0) diffFromPrev = displayTotal - prevDisplay;
         const prevRow = tableRows[idx - 1];
         const prevTotal = prevRow ? prevRow.total : 0;
         if (prevTotal > 0 && baseTotal > 0) {
@@ -441,6 +457,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
         baseTotalMoney: baseTotal,
         withAportesTotalMoney: withAportesTotal,
         growth: computedGrowth,
+        diff: diffFromPrev,
         isPositive,
         isProjected: isProj,
         income: extraItem?.totalIncome || 0,
@@ -639,7 +656,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
 
         <div className="h-80 w-full pt-2">
           <ResponsiveContainer width="100%" height="100%" debounce={100}>
-            <BarChart data={monthlyTotalsChart} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+            <BarChart data={monthlyTotalsChart} margin={{ top: 24, right: 10, left: -10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#11310C" strokeOpacity={0.08} />
               <XAxis
                 dataKey="monthKey"
@@ -663,6 +680,24 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                     fill={entry.isProjected ? '#C4C240' : entry.isPositive ? '#11310C' : '#E13513'}
                   />
                 ))}
+                <LabelList
+                  dataKey="diff"
+                  position="top"
+                  offset={6}
+                  content={(props: any) => {
+                    const { x, y, width, value } = props;
+                    if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+                    const abs = Math.abs(value);
+                    const text = abs >= 1000
+                      ? `${(abs / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
+                      : abs.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+                    return (
+                      <text x={x + width / 2} y={y - 6} textAnchor="middle" fontSize={10} fontWeight={700} fill={value >= 0 ? '#11310C' : '#E13513'}>
+                        {value >= 0 ? '+' : '−'}{text}
+                      </text>
+                    );
+                  }}
+                />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
