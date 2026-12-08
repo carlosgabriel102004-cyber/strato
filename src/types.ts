@@ -50,6 +50,7 @@ export interface Subscription {
   personalMonthlyPrice?: number;
   nextMonthlyPrice?: number; // novo valor a partir de nextPriceFrom (ex.: fim da promoção)
   nextPriceFrom?: string; // AAAA-MM-DD
+  createdAt?: string; // AAAA-MM-DD: quando foi cadastrada no app
 }
 
 export interface SubscriptionMonthPayment {

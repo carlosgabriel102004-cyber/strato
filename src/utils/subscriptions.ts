@@ -112,3 +112,21 @@ export function projectedSubscriptionCharges<T extends { type: string; descripti
   }
   return out;
 }
+
+/**
+ * Desde quando a assinatura existe (AAAA-MM-DD): o primeiro pagamento dela no extrato ou,
+ * se for mais cedo, o dia em que foi cadastrada. Antes disso ela não entra nas previsões.
+ */
+export function subscriptionStartIso(
+  sub: { serviceName: string; createdAt?: string },
+  transactions: Array<{ type: string; description: string; date: string }>
+): string | null {
+  let start: string | null = sub.createdAt || null;
+  for (const tx of transactions) {
+    if (tx.type !== 'expense' || !tx.date || !/^\d{4}-\d{2}-\d{2}/.test(tx.date)) continue;
+    if (!transactionMatchesSubscription(tx.description || '', sub.serviceName)) continue;
+    const iso = tx.date.slice(0, 10);
+    if (!start || iso < start) start = iso;
+  }
+  return start;
+}

@@ -50,7 +50,7 @@ export async function loadFinanceData() {
   // Assinaturas: Status | Valor | Descrição | Cartão | Data de cobrança | id | Valor pessoal
   rows['sheet-assinaturas'] = [
     ['Status', 'Valor', 'Descrição', 'Cartão', 'Data de cobrança', 'id', 'Valor pessoal'],
-    ...subscriptions.map((s) => [s.active ? 'Ativa' : 'Pausada', str(s.monthly_price), str(s.service_name), str(s.payment_method), s.renewal_day ? `dia ${s.renewal_day}` : '', str(s.id), str(s.personal_monthly_price), str(s.next_monthly_price), str(s.next_price_from)]),
+    ...subscriptions.map((s) => [s.active ? 'Ativa' : 'Pausada', str(s.monthly_price), str(s.service_name), str(s.payment_method), s.renewal_day ? `dia ${s.renewal_day}` : '', str(s.id), str(s.personal_monthly_price), str(s.next_monthly_price), str(s.next_price_from), str(s.created_at).slice(0, 10)]),
   ];
 
   // Saldos: Data | Mês | <one column per account>

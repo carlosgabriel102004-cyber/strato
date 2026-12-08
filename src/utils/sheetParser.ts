@@ -498,6 +498,7 @@ export function buildFinanceData(rowsById: SheetRowsById, options: BuildFinanceD
               personalMonthlyPrice: cols[6] ? parseCleanNumber(cols[6]) : undefined,
               nextMonthlyPrice: cols[7] ? parseCleanNumber(cols[7]) : undefined,
               nextPriceFrom: /^\d{4}-\d{2}-\d{2}$/.test((cols[8] || '').trim()) ? cols[8].trim() : undefined,
+              createdAt: /^\d{4}-\d{2}-\d{2}$/.test((cols[9] || '').trim()) ? cols[9].trim() : undefined,
               paymentCard,
               renewalDay,
               active: isActive,

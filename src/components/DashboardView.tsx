@@ -33,7 +33,7 @@ import {
 import { MonthSummaryData, Transaction, CreditCardSheet, Subscription, AIRecommendation, TaxSettings } from '../types';
 import { formatCurrency, formatPercent, formatDateBR } from '../utils/formatters';
 import { getTransactionAllocatedMonthLabel, calculateEffectiveInvoiceDate } from '../utils/sheetParser';
-import { transactionMatchesSubscription, subscriptionPriceForMonth } from '../utils/subscriptions';
+import { transactionMatchesSubscription, subscriptionPriceForMonth, subscriptionStartIso } from '../utils/subscriptions';
 import { Receipt } from 'lucide-react';
 
 const MONTH_ORDER: Record<string, number> = {
@@ -434,6 +434,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       if (monthTxs.some((tx) => tx.type === 'expense' && transactionMatchesSubscription(tx.description || '', sub.serviceName))) return;
       const chargeMonth = subscriptionChargeMonthFor(sub, m, creditCards);
       if (!chargeMonth) return;
+      // Antes de a assinatura existir, não conta.
+      const start = subscriptionStartIso(sub, recentTransactions || []);
+      if (start && chargeMonth < start.slice(0, 7)) return;
       // A cobrança desse mês já foi lançada (talvez paga de outro jeito, ex.: PIX antes de passar para o cartão).
       if ((recentTransactions || []).some((tx) => tx.type === 'expense' && (tx.date || '').startsWith(chargeMonth) && transactionMatchesSubscription(tx.description || '', sub.serviceName))) return;
       const price = ym ? subscriptionPriceForMonth(sub, `${ym.y}-${String(ym.m).padStart(2, '0')}`) : sub.monthlyPrice;
