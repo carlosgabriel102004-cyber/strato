@@ -25,9 +25,10 @@ import {
   Edit2,
   Check,
 } from 'lucide-react';
-import { CreditCardSheet, Subscription, SubscriptionMonthPayment } from '../types';
+import { CreditCardSheet, Subscription, SubscriptionMonthPayment, Transaction } from '../types';
 import { formatCurrency } from '../utils/formatters';
-import { getSubscriptionPaymentKey } from '../utils/subscriptions';
+import { getSubscriptionPaymentKey, transactionMatchesSubscription } from '../utils/subscriptions';
+import { getMonthLabelFromIsoDate, getTransactionAllocatedMonthLabel } from '../utils/sheetParser';
 import { NewRecurringCharge } from '../types';
 
 const getServiceIcon = (serviceName: string, category?: string) => {
@@ -89,6 +90,7 @@ interface CartoesAssinaturasViewProps {
   addSubscriptionRequest?: number;
   onUpdateSubscription?: (id: string, charge: NewRecurringCharge) => Promise<void>;
   onDeleteSubscription?: (id: string) => Promise<void>;
+  transactions?: Transaction[];
 }
 
 export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
@@ -105,6 +107,7 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
   addSubscriptionRequest = 0,
   onUpdateSubscription,
   onDeleteSubscription,
+  transactions = [],
 }) => {
   const [editingCardId, setEditingCardId] = useState<string | null>(null);
   const [tempLimit, setTempLimit] = useState<string>('');
@@ -335,7 +338,13 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
           {sortedSubscriptions.map((sub) => {
             const isActive = sub.status === 'ativa' || sub.active;
             const paymentRecordKey = getSubscriptionPaymentKey(sub.serviceName, selectedMonth);
-            const paymentRecord = subscriptionPayments[paymentRecordKey] || {};
+            const manualRecord = subscriptionPayments[paymentRecordKey] || {};
+            // Lançado no extrato neste mês (pela data da cobrança) conta como pago.
+            const postedTx = transactions.find(
+              (tx) => tx.type === 'expense' && (getMonthLabelFromIsoDate(tx.date) === selectedMonth || getTransactionAllocatedMonthLabel(tx) === selectedMonth) && transactionMatchesSubscription(tx.description || '', sub.serviceName)
+            );
+            const paymentRecord = manualRecord.paidDate || !postedTx ? manualRecord : { ...manualRecord, paidDate: postedTx.date };
+            const paidFromLedger = !manualRecord.paidDate && Boolean(postedTx);
             const personalMonthlyPrice = getPersonalMonthlyPrice(sub);
             const sharedMonthlyAmount = Math.max(0, sub.monthlyPrice - personalMonthlyPrice);
 
@@ -400,9 +409,10 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-[#11310C]/60">Pagamento de {selectedMonth}</span>
                     <span className={`text-[11px] font-medium ${paymentRecord.paidDate ? 'text-emerald-800' : 'text-[#11310C]/60'}`}>
-                      {paymentRecord.paidDate ? `Pago em ${paymentRecord.paidDate.split('-').reverse().join('/')}` : 'Ainda não pago'}
+                      {paymentRecord.paidDate ? `Pago em ${paymentRecord.paidDate.split('-').reverse().join('/')}${paidFromLedger ? ' · lançado no extrato' : ''}` : 'Ainda não pago'}
                     </span>
                   </div>
+                  {!paidFromLedger && (
                   <div className="flex items-center gap-2">
                     <input
                       type="date"
@@ -438,6 +448,7 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                       </button>
                     )}
                   </div>
+                  )}
 
                   {sharedMonthlyAmount > 0 && (
                     <div className="pt-2 space-y-2">

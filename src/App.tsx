@@ -12,7 +12,7 @@ import { DividasView } from './components/DividasView';
 import { MetasView } from './components/MetasView';
 import { ConfiguracoesView } from './components/ConfiguracoesView';
 import { ExtratoView } from './components/ExtratoView';
-import { getTransactionAllocatedMonthLabel, getCurrentMonthLabel } from './utils/sheetParser';
+import { getTransactionAllocatedMonthLabel, getCurrentMonthLabel, getMonthLabelFromIsoDate } from './utils/sheetParser';
 
 import {
   MOCK_TRANSACTIONS,
@@ -33,7 +33,7 @@ import { QuickForm, parseMoney } from './components/QuickForm';
 import { LoginScreen } from './components/LoginScreen';
 import { PaymentRemindersModal } from './components/PaymentRemindersModal';
 import { buildPaymentReminders } from './utils/paymentReminders';
-import { getCardInvoicePaymentKey, getSubscriptionPaymentKey } from './utils/subscriptions';
+import { getCardInvoicePaymentKey, getSubscriptionPaymentKey, transactionMatchesSubscription, subscriptionPriceForMonth } from './utils/subscriptions';
 
 const getTabFromHash = (): string => {
   if (typeof window === 'undefined') return 'dashboard';
@@ -618,6 +618,28 @@ export function App() {
       ...prev,
       [key]: { ...prev[key], ...update },
     }));
+    // Marcar como paga também lança no extrato (se ainda não houver lançamento dela no mês),
+    // para o gasto real, o dashboard e a fatura do cartão ficarem certos.
+    const paidDate = update.paidDate;
+    const sub = subscriptions.find((item) => item.serviceName === serviceName);
+    if (!paidDate || !sub) return;
+    const alreadyPosted = transactions.some(
+      (tx) => tx.type === 'expense' && (getMonthLabelFromIsoDate(tx.date) === month || getTransactionAllocatedMonthLabel(tx) === month) && transactionMatchesSubscription(tx.description || '', sub.serviceName)
+    );
+    if (alreadyPosted) return;
+    insertTransaction({
+      date: paidDate,
+      description: sub.serviceName,
+      category: 'Assinaturas',
+      amount: subscriptionPriceForMonth(sub, paidDate.slice(0, 7)),
+      type: 'expense',
+      paymentMethod: sub.paymentCard || 'PIX',
+      account: '',
+      sourceSheet: 'Assinaturas',
+      status: 'concluido',
+    })
+      .then(() => fetchLiveSheets())
+      .catch((e) => window.alert(e.message));
   };
 
   const handleAddRecurringCharge = async (charge: NewRecurringCharge) => {
@@ -795,6 +817,7 @@ export function App() {
                 addSubscriptionRequest={subscriptionRequest}
                 onUpdateSubscription={async (id, charge) => { await updateSubscription(id, charge); await fetchLiveSheets(); }}
                 onDeleteSubscription={async (id) => { await deleteSubscription(id); await fetchLiveSheets(); }}
+                transactions={transactions}
               />
             )}
 

@@ -420,10 +420,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return result;
   }, [chartTimeRange, includeNextMonth, cardCycleInfo, realMonthsKeys, allChronologicalMonths, includeProjectedInChart, chartCustomMonths, chartCustomStart, chartCustomEnd]);
 
+  // Assinaturas ativas do mês que ainda não estão no extrato: entram sozinhas nos gastos
+  // (cobrança automática no cartão etc.), no gráfico e nos números do topo.
+  const pendingSubscriptionsFor = React.useCallback((m: string) => {
+    const activeSubs = (subscriptions || []).filter((s) => s.status === 'ativa' || s.active);
+    const monthTxs = (recentTransactions || []).filter((tx) => getTransactionAllocatedMonthLabel(tx) === m);
+    const ym = parseMonthLabel(m);
+    let total = 0;
+    const names: string[] = [];
+    activeSubs.forEach((sub) => {
+      if (!(sub.serviceName || '').trim()) return;
+      if (monthTxs.some((tx) => tx.type === 'expense' && transactionMatchesSubscription(tx.description || '', sub.serviceName))) return;
+      const price = ym ? subscriptionPriceForMonth(sub, `${ym.y}-${String(ym.m).padStart(2, '0')}`) : sub.monthlyPrice;
+      if (price > 0 && subscriptionIsAllocatedToMonth(sub, m, creditCards)) {
+        total += price;
+        names.push(sub.serviceName);
+      }
+    });
+    return { total, names };
+  }, [subscriptions, recentTransactions, creditCards]);
+
   // Transform monthly data for chart with real-time transaction & active subscription integration
   const chartData = useMemo(() => {
-    const activeSubs = (subscriptions || []).filter((s) => s.status === 'ativa' || s.active);
-
     return selectedChartMonthsKeys.map((m) => {
       const item = effectiveMonthsData[m] || {
         month: m,
@@ -460,41 +478,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         }
       }
 
-      // Add active subscriptions to every month their charge would belong to,
-      // while avoiding duplicates already present in the transaction sheet.
-      let subscriptionsTotal = 0;
-      const subscriptionNames: string[] = [];
-      activeSubs.forEach((sub) => {
-        const subNameLower = (sub.serviceName || '').toLowerCase().trim();
-        if (!subNameLower) return;
-
-        const matchingTransactions = monthTransactions.filter(
-          (tx) => tx.type === 'expense' && transactionMatchesSubscription(tx.description || '', sub.serviceName)
-        );
-        // Valor cheio: a parte dos outros entra como reembolso e abate o gasto.
-        const ymSub = parseMonthLabel(m);
-        const personalMonthlyPrice = ymSub
-          ? subscriptionPriceForMonth(sub, `${ymSub.y}-${String(ymSub.m).padStart(2, '0')}`)
-          : sub.monthlyPrice;
-
-        if (matchingTransactions.length > 0) {
-          // Shared subscriptions are charged at the full price in the ledger;
-          // show only the user's share when that full charge is recognizable.
-          const matchingTotal = matchingTransactions.reduce((sum, tx) => sum + tx.amount, 0);
-          if (
-            personalMonthlyPrice < sub.monthlyPrice &&
-            Math.abs(matchingTotal - sub.monthlyPrice) <= 0.02
-          ) {
-            mExpenses += personalMonthlyPrice - matchingTotal;
-          }
-          return;
-        }
-
-        if (personalMonthlyPrice > 0 && subscriptionIsAllocatedToMonth(sub, m, creditCards)) {
-          subscriptionsTotal += personalMonthlyPrice;
-          subscriptionNames.push(sub.serviceName);
-        }
-      });
+      // Assinaturas ainda não lançadas no mês entram sozinhas nos gastos.
+      const { total: subscriptionsTotal, names: subscriptionNames } = pendingSubscriptionsFor(m);
       mExpenses += subscriptionsTotal;
 
       // If the month has no income registered yet (e.g. next month showing credit card expenses), keep leftover at 0
@@ -524,7 +509,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         subscriptionNames,
       };
     });
-  }, [selectedChartMonthsKeys, effectiveMonthsData, recentTransactions, cardCycleInfo, subscriptions, creditCards, cdi, yieldInput, includeYields]);
+  }, [selectedChartMonthsKeys, effectiveMonthsData, recentTransactions, cardCycleInfo, subscriptions, creditCards, cdi, yieldInput, includeYields, pendingSubscriptionsFor]);
 
   // Date parsing helper for DD/MM/YYYY or YYYY-MM-DD
   const parseDateMs = (dateStr: string): number => {
@@ -602,8 +587,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   // Dynamic values calculated based on timeRange filter
   let displayIncome = currentMonthData.totalIncome;
-  let displayExpenses = currentMonthData.totalExpenses;
-  let displayLeftover = currentMonthData.leftover;
+  let displayExpenses = currentMonthData.totalExpenses + pendingSubscriptionsFor(currentMonthData.month).total;
+  let displayLeftover = displayIncome - displayExpenses;
   let periodLabel = 'do Mês';
 
   if (timeRange === 'semana') {
@@ -621,13 +606,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     periodLabel = 'nos 3 Mêses';
     const monthList = realMonthsKeys.slice(-3).map(k => effectiveMonthsData[k] || allMonthsData[k]);
     displayIncome = monthList.reduce((sum: number, m) => sum + ((m as MonthSummaryData).totalIncome || 0), 0);
-    displayExpenses = monthList.reduce((sum: number, m) => sum + ((m as MonthSummaryData).totalExpenses || 0), 0);
+    displayExpenses = monthList.reduce((sum: number, m) => sum + ((m as MonthSummaryData).totalExpenses || 0) + pendingSubscriptionsFor((m as MonthSummaryData).month).total, 0);
     displayLeftover = displayIncome - displayExpenses;
   } else if (timeRange === 'ano') {
     periodLabel = 'no Ano';
     const monthList = realMonthsKeys.map(k => effectiveMonthsData[k] || allMonthsData[k]);
     displayIncome = monthList.reduce((sum: number, m) => sum + ((m as MonthSummaryData).totalIncome || 0), 0);
-    displayExpenses = monthList.reduce((sum: number, m) => sum + ((m as MonthSummaryData).totalExpenses || 0), 0);
+    displayExpenses = monthList.reduce((sum: number, m) => sum + ((m as MonthSummaryData).totalExpenses || 0) + pendingSubscriptionsFor((m as MonthSummaryData).month).total, 0);
     displayLeftover = displayIncome - displayExpenses;
   } else if (timeRange === 'personalizado') {
     periodLabel = 'no Período';
