@@ -863,6 +863,7 @@ export function App() {
                 monthsList={monthsList}
                 subscriptions={subscriptions}
                 creditCards={creditCards}
+                balanceAccounts={balanceAccounts}
               />
             )}
 

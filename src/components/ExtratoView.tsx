@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { Transaction, TransactionType, Subscription, CreditCardSheet } from '../types';
 import { projectedSubscriptionCharges } from '../utils/subscriptions';
+import { installmentInfo } from '../lib/installments';
+import { InstallmentDetail } from './InstallmentDetail';
 import { formatCurrency, formatDateBR } from '../utils/formatters';
 import { getTransactionAllocatedMonthLabel, getMonthLabelFromIsoDate, getCurrentMonthLabel, calculateEffectiveInvoiceDate } from '../utils/sheetParser';
 import { CustomSelect } from './CustomSelect';
@@ -28,6 +30,7 @@ interface ExtratoViewProps {
   monthsList?: string[];
   subscriptions?: Subscription[];
   creditCards?: CreditCardSheet[];
+  balanceAccounts?: { name: string; archived?: boolean }[];
 }
 
 const DEFAULT_MONTHS_LIST = [
@@ -53,7 +56,10 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
   monthsList = DEFAULT_MONTHS_LIST,
   subscriptions = [],
   creditCards = [],
+  balanceAccounts = [],
 }) => {
+  const [openInstallment, setOpenInstallment] = useState<Transaction | null>(null);
+  const isInstallment = (tx: Transaction) => tx.type === 'expense' && !tx.isProjectedSubscription && Boolean(installmentInfo(tx.description));
   const currentMonthLabel = getCurrentMonthLabel();
 
   // Automatically ensure ExtratoView initializes on the current month on mount
@@ -608,7 +614,9 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
                     {dayTxs.map((tx) => (
                       <div
                         key={tx.id}
-                        className={`flex items-center justify-between p-3.5 sm:p-4 hover:bg-[#FAFBF6]/80 transition-all group ${tx.isProjectedSubscription ? 'opacity-60' : ''}`}
+                        className={`flex items-center justify-between p-3.5 sm:p-4 hover:bg-[#FAFBF6]/80 transition-all group ${tx.isProjectedSubscription ? 'opacity-60' : ''} ${isInstallment(tx) ? 'cursor-pointer' : ''}`}
+                        onClick={isInstallment(tx) ? () => setOpenInstallment(tx) : undefined}
+                        title={isInstallment(tx) ? 'Ver as parcelas e quanto rendeu parcelar' : undefined}
                       >
                         {/* Left: Icon & Description & Subtitle Metadata */}
                         <div className="flex items-center gap-3 sm:gap-4 min-w-0 pr-2">
@@ -711,7 +719,11 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
               <tbody className="divide-y divide-[#11310C]/5 font-semibold">
                 {sortedFilteredTransactions.length > 0 ? (
                   sortedFilteredTransactions.map((tx) => (
-                    <tr key={tx.id} className={`hover:bg-white/80 transition-all ${tx.isProjectedSubscription ? 'opacity-60' : ''}`}>
+                    <tr
+                      key={tx.id}
+                      className={`hover:bg-white/80 transition-all ${tx.isProjectedSubscription ? 'opacity-60' : ''} ${isInstallment(tx) ? 'cursor-pointer' : ''}`}
+                      onClick={isInstallment(tx) ? () => setOpenInstallment(tx) : undefined}
+                    >
                       <td className="py-3.5 px-2 text-[#11310C]/80 font-mono text-[11px] whitespace-nowrap">
                         <div>{formatDateBR(tx.date)}</div>
                         {tx.isCreditCard && tx.invoiceDueDateStr && (
@@ -789,6 +801,15 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
             </table>
           </div>
         </div>
+      )}
+      {openInstallment && (
+        <InstallmentDetail
+          transaction={openInstallment}
+          transactions={transactions}
+          creditCards={creditCards}
+          accounts={balanceAccounts}
+          onClose={() => setOpenInstallment(null)}
+        />
       )}
     </div>
   );
