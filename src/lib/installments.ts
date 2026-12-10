@@ -70,7 +70,7 @@ export interface InstallmentPlan {
   cashbackToDate: number;
   cashbackTotal: number;
   gainTotal: number;
-  gainPct: number; // ganho total / valor da compra
+  gainPct: number; // economia total / valor da compra
 }
 
 export function buildInstallmentPlan(
@@ -147,13 +147,13 @@ export interface InstallmentTimeline {
   yieldToDate: number;
   cashbackTotal: number;
   cashbackToDate: number;
-  finalBalance: number; // o que sobra no cofrinho depois da última parcela = ganho total
+  finalBalance: number; // o que sobra no cofrinho depois da última parcela = quanto economizou
 }
 
 /**
  * O saldo que ficou no cofrinho por causa da compra: começa no valor total, rende até a véspera
  * de cada vencimento, sai a parcela, entra o cashback da fatura, e assim até a última.
- * O que sobra no fim é o ganho de ter parcelado em vez de pagar à vista.
+ * O que sobra no fim é quanto se economizou parcelando em vez de pagar à vista.
  */
 export function buildInstallmentTimeline(
   parcels: Transaction[],

@@ -136,7 +136,7 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
     const d = data[index];
     if (!d) return null;
     const line1 = d.kind === 'compra' ? 'Compra' : d.kind === 'sobra' ? 'Sobrou' : d.kind === 'rendimento' ? 'rende' : d.kind === 'parcela' ? d.label : 'cashb.';
-    const line2 = d.kind === 'compra' ? ddmm(d.date) : d.kind === 'parcela' ? ddmm(d.date) : d.kind === 'sobra' ? 'ganho' : '';
+    const line2 = d.kind === 'compra' ? ddmm(d.date) : d.kind === 'parcela' ? ddmm(d.date) : d.kind === 'sobra' ? 'economia' : '';
     return (
       <g transform={`translate(${x},${y + 6})`}>
         <text textAnchor="middle" fontSize={d.kind === 'parcela' || d.kind === 'compra' || d.kind === 'sobra' ? 11 : 9.5} fontWeight={d.kind === 'parcela' || d.kind === 'compra' || d.kind === 'sobra' ? 700 : 500} fill="#11310C" fillOpacity={d.kind === 'rendimento' || d.kind === 'cashback' ? 0.6 : 1} dy={8}>
@@ -163,7 +163,7 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
         ? `Parcela ${d.label} · ${fmtDate(d.date)}`
         : d.kind === 'cashback'
         ? `Cashback da fatura · ${fmtDate(d.date)}`
-        : 'O que sobrou no fim';
+        : 'Quanto você economizou';
     const text =
       d.kind === 'compra'
         ? `${formatCurrency(d.value)} ficam no cofrinho rendendo`
@@ -173,7 +173,7 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
         ? `Saiu ${formatCurrency(-d.delta)} do cofrinho para pagar a fatura`
         : d.kind === 'cashback'
         ? `${String(card?.cashbackPct || 0).replace('.', ',')}% da parcela volta: +${formatCurrency(d.delta)}${card?.cashbackOnInvoice === false ? ' (estimado: o banco credita separado, a data pode variar)' : ''}`
-        : `Depois da última parcela, sobram ${formatCurrency(d.value)}: é o que você ganhou por parcelar`;
+        : `Depois da última parcela, sobram ${formatCurrency(d.value)}: é quanto você economizou por parcelar`;
     return (
       <div className="liquid-glass-tooltip p-3 rounded-xl text-[#FAFBF6] text-xs space-y-1 max-w-[260px]">
         <p className="font-bold text-[#C4C240]">{title}</p>
@@ -223,7 +223,7 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
                 <p className="text-[11px] text-[#11310C]/55">{card?.cashbackPct ? (card.cashbackOnInvoice === false ? `${String(card.cashbackPct).replace('.', ',')}% estimado · cai separado` : `${String(card.cashbackPct).replace('.', ',')}% por fatura · ${formatCurrency(tl.cashbackToDate)} até hoje`) : 'sem cashback'}</p>
               </div>
               <div className="p-4 bg-[#11310C] text-[#FAFBF6]">
-                <p className="text-[10px] uppercase tracking-wider text-[#C4C240]">Ganho total</p>
+                <p className="text-[10px] uppercase tracking-wider text-[#C4C240]">Quanto economizei</p>
                 <p className="font-serif text-xl font-semibold mt-1">{formatCurrency(tl.finalBalance)}</p>
                 <p className="text-[11px] text-white/70">= {((tl.finalBalance / Math.max(1, amount)) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% de desconto</p>
               </div>
@@ -264,7 +264,7 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#C4C240]" /> compra / cashback</span>
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#54A6C9]" /> rendimento</span>
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#E13513]" /> parcela paga</span>
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#11310C]" /> o que sobrou</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#11310C]" /> quanto economizei</span>
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm border border-dashed border-[#11310C]/50" /> previsão</span>
               <span className="sm:ml-auto">Comparado a pagar tudo à vista em {fmtDate(purchaseDate)}. CDI real até hoje; depois, a taxa atual.</span>
             </div>
