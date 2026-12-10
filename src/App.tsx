@@ -6,6 +6,7 @@ import { ManualRegistrationModal } from './components/ManualRegistrationModal';
 import { DashboardView } from './components/DashboardView';
 import { ResumoView, BalanceAccountInfo } from './components/ResumoView';
 import { RendimentosView } from './components/RendimentosView';
+import { ParcelamentosView } from './components/ParcelamentosView';
 import { InvestimentosView } from './components/InvestimentosView';
 import { CartoesAssinaturasView } from './components/CartoesAssinaturasView';
 import { DividasView } from './components/DividasView';
@@ -38,7 +39,7 @@ import { getCardInvoicePaymentKey, getSubscriptionPaymentKey, transactionMatches
 const getTabFromHash = (): string => {
   if (typeof window === 'undefined') return 'dashboard';
   const rawHash = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase();
-  const validTabs = ['dashboard', 'resumo', 'rendimentos', 'investimentos', 'cartoes', 'dividas', 'metas', 'extrato', 'configuracoes'];
+  const validTabs = ['dashboard', 'resumo', 'rendimentos', 'investimentos', 'cartoes', 'parcelamentos', 'dividas', 'metas', 'extrato', 'configuracoes'];
   return validTabs.includes(rawHash) ? rawHash : 'dashboard';
 };
 
@@ -792,6 +793,10 @@ export function App() {
               />
             )}
 
+            {activeTab === 'parcelamentos' && (
+              <ParcelamentosView transactions={transactions} creditCards={creditCards} balanceAccounts={balanceAccounts} />
+            )}
+
             {activeTab === 'investimentos' && (
               <InvestimentosView
                 investments={investments}
@@ -863,7 +868,6 @@ export function App() {
                 monthsList={monthsList}
                 subscriptions={subscriptions}
                 creditCards={creditCards}
-                balanceAccounts={balanceAccounts}
               />
             )}
 

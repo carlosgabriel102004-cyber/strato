@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { X, CreditCard } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell } from 'recharts';
 import { CreditCardSheet, Transaction } from '../types';
 import { formatCurrency } from '../utils/formatters';
@@ -12,7 +12,6 @@ interface Props {
   transactions: Transaction[];
   creditCards: CreditCardSheet[];
   accounts: { name: string; archived?: boolean }[];
-  onClose: () => void;
 }
 
 const pctOf = (name: string) => {
@@ -57,7 +56,8 @@ const defaultAccountFor = (card: string, accounts: { name: string }[]) => {
   return candidates[0]?.a.name || accounts.find((a) => pctOf(a.name) > 0)?.name || '';
 };
 
-export const InstallmentDetail: React.FC<Props> = ({ transaction, transactions, creditCards, accounts, onClose }) => {
+/** Estimativa de uma compra parcelada: quanto rendeu deixar o dinheiro no cofrinho em vez de pagar à vista. */
+export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions, creditCards, accounts }) => {
   const { cdi } = useCdi();
   const parcels = useMemo(() => installmentsOf(transaction, transactions), [transaction, transactions]);
   const info = installmentInfo(transaction.description);
@@ -185,11 +185,7 @@ export const InstallmentDetail: React.FC<Props> = ({ transaction, transactions, 
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 glass-overlay" onClick={onClose}>
-      <div
-        className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto glass-panel rounded-2xl p-6 sm:p-7 animate-in fade-in zoom-in duration-200"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="rounded-2xl border border-[#11310C]/10 bg-white/55 p-5 sm:p-6">
         {/* Cabeçalho */}
         <div className="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[#11310C]/10">
           <div className="flex items-center gap-3 min-w-0">
@@ -203,9 +199,6 @@ export const InstallmentDetail: React.FC<Props> = ({ transaction, transactions, 
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-full hover:bg-black/5 text-[#11310C]/60 hover:text-[#11310C] cursor-pointer" aria-label="Fechar">
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
         {!tl ? (
@@ -277,7 +270,6 @@ export const InstallmentDetail: React.FC<Props> = ({ transaction, transactions, 
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 };

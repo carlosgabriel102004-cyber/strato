@@ -10,6 +10,7 @@ import {
   ReceiptText,
   Settings,
   Coins,
+  CalendarRange,
 } from 'lucide-react';
 
 export interface TabItem {
@@ -46,6 +47,11 @@ export const TABS: TabItem[] = [
     id: 'cartoes',
     label: 'Cartões & Assinaturas',
     icon: CreditCard,
+  },
+  {
+    id: 'parcelamentos',
+    label: 'Parcelamentos',
+    icon: CalendarRange,
   },
   {
     id: 'dividas',
