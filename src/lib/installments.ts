@@ -126,3 +126,77 @@ export function buildInstallmentPlan(
     gainPct: amount > 0 ? ((yieldTotal + cashbackTotal) / amount) * 100 : 0,
   };
 }
+
+export type TimelineKind = 'compra' | 'rendimento' | 'parcela' | 'cashback' | 'sobra';
+
+export interface TimelineStep {
+  key: string;
+  kind: TimelineKind;
+  date: string; // AAAA-MM-DD (rendimento: último dia do período)
+  from?: string; // rendimento: primeiro dia do período
+  label: string; // "1/12" etc.
+  delta: number; // + entra / - sai do cofrinho
+  balanceBefore: number;
+  balanceAfter: number;
+  future: boolean; // depois de hoje (previsão)
+}
+
+export interface InstallmentTimeline {
+  steps: TimelineStep[];
+  yieldTotal: number;
+  yieldToDate: number;
+  cashbackTotal: number;
+  cashbackToDate: number;
+  finalBalance: number; // o que sobra no cofrinho depois da última parcela = ganho total
+}
+
+/**
+ * O saldo que ficou no cofrinho por causa da compra: começa no valor total, rende até a véspera
+ * de cada vencimento, sai a parcela, entra o cashback da fatura, e assim até a última.
+ * O que sobra no fim é o ganho de ter parcelado em vez de pagar à vista.
+ */
+export function buildInstallmentTimeline(
+  parcels: Transaction[],
+  cdi: CdiData,
+  account: { name: string; pct: number },
+  cashbackPct: number,
+  todayIso: string
+): InstallmentTimeline | null {
+  if (!parcels.length) return null;
+  const purchaseDate = parcels[0].date.slice(0, 10);
+  const amount = parcels.reduce((s, t) => s + t.amount, 0);
+  const bank = bankOf(account.name);
+  const steps: TimelineStep[] = [];
+  let balance = amount;
+  steps.push({ key: 'compra', kind: 'compra', date: purchaseDate, label: 'Compra', delta: amount, balanceBefore: 0, balanceAfter: amount, future: false });
+  let periodStart = purchaseDate;
+  let yieldTotal = 0;
+  let yieldToDate = 0;
+  let cashbackTotal = 0;
+  let cashbackToDate = 0;
+  for (const t of parcels) {
+    const i = installmentInfo(t.description)!;
+    const due = (t.effectiveExpenseDate || t.date).slice(0, 10);
+    const ir = irRateFor(Math.max(0, daysBetween(purchaseDate, due)));
+    const toConta = contaFactor(bank, ir);
+    const y = balance * (growth(cdi, account.pct, periodStart, due) - 1) * toConta;
+    if (due <= todayIso) yieldToDate += y;
+    else if (periodStart <= todayIso) yieldToDate += balance * (growth(cdi, account.pct, periodStart, addDays(todayIso, 1)) - 1) * toConta;
+    yieldTotal += y;
+    steps.push({ key: `r${i.n}`, kind: 'rendimento', date: addDays(due, -1), from: periodStart, label: `${i.n}/${i.total}`, delta: y, balanceBefore: balance, balanceAfter: balance + y, future: due > todayIso });
+    balance += y;
+    steps.push({ key: `p${i.n}`, kind: 'parcela', date: due, label: `${i.n}/${i.total}`, delta: -t.amount, balanceBefore: balance, balanceAfter: balance - t.amount, future: due > todayIso });
+    balance -= t.amount;
+    const cb = (t.amount * cashbackPct) / 100;
+    if (cb > 0) {
+      steps.push({ key: `c${i.n}`, kind: 'cashback', date: due, label: `${i.n}/${i.total}`, delta: cb, balanceBefore: balance, balanceAfter: balance + cb, future: due > todayIso });
+      balance += cb;
+      cashbackTotal += cb;
+      if (due <= todayIso) cashbackToDate += cb;
+    }
+    periodStart = due;
+  }
+  const last = steps[steps.length - 1];
+  steps.push({ key: 'sobra', kind: 'sobra', date: last.date, label: 'Sobrou', delta: balance, balanceBefore: 0, balanceAfter: balance, future: last.future });
+  return { steps, yieldTotal, yieldToDate, cashbackTotal, cashbackToDate, finalBalance: balance };
+}
