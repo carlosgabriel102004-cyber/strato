@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { X, CreditCard, Check } from 'lucide-react';
+import { X, CreditCard } from 'lucide-react';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, LabelList } from 'recharts';
 import { CreditCardSheet, Transaction } from '../types';
 import { formatCurrency } from '../utils/formatters';
 import { useCdi } from '../lib/useCdi';
@@ -22,6 +23,71 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 const fmtDate = (iso: string) => iso.split('-').reverse().join('/');
 const fmtMonth = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }).replace('.', '');
+
+interface TimelinePoint {
+  key: string;
+  kind: 'compra' | 'paga' | 'futura';
+  base: number;
+  value: number;
+  top: string; // rótulo em cima da barra
+  date: string; // AAAA-MM-DD
+  label: string; // "Compra" ou "1/12"
+  amount: number;
+  gain: number;
+  yieldConta: number;
+  cashback: number;
+  days: number;
+  remainingAfter: number;
+}
+
+const compact = (v: number) =>
+  v >= 1000 ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : formatCurrency(v);
+
+const TopLabel = ({ x, y, width, index, data }: any) => {
+  const d: TimelinePoint | undefined = data?.[index];
+  if (!d) return null;
+  const cx = x + width / 2;
+  return (
+    <text x={cx} y={y - 8} textAnchor="middle" fontSize={d.kind === 'compra' ? 13 : 11} fontWeight={700} fill={d.kind === 'futura' ? '#11310C99' : '#11310C'}>
+      {d.top}
+    </text>
+  );
+};
+
+const TimelineTick = ({ x, y, payload, data }: any) => {
+  const d: TimelinePoint | undefined = data?.find((p: TimelinePoint) => p.key === payload.value);
+  if (!d) return null;
+  const when = d.kind === 'compra'
+    ? fmtDate(d.date).slice(0, 5)
+    : new Date(`${d.date}T12:00:00`).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') + '/' + d.date.slice(2, 4);
+  return (
+    <g transform={`translate(${x},${y + 6})`}>
+      <text textAnchor="middle" fontSize={11} fontWeight={600} fill="#11310C" dy={8}>{d.label}</text>
+      <text textAnchor="middle" fontSize={10} fill="#11310C99" dy={22}>{when}</text>
+    </g>
+  );
+};
+
+const TimelineTooltip = ({ active, payload }: any) => {
+  const d: TimelinePoint | undefined = active && payload?.[0]?.payload;
+  if (!d) return null;
+  return (
+    <div className="liquid-glass-tooltip p-3 rounded-xl text-[#FAFBF6] text-xs space-y-1 min-w-[210px]">
+      <p className="font-bold text-[#C4C240]">{d.kind === 'compra' ? `Compra · ${fmtDate(d.date)}` : `Parcela ${d.label} · ${fmtDate(d.date)}`}</p>
+      {d.kind === 'compra' ? (
+        <p className="text-white/80">{formatCurrency(d.amount)} ficam na caixinha rendendo</p>
+      ) : (
+        <>
+          <p className="flex justify-between gap-3"><span className="text-white/75">Parcela</span><span>{formatCurrency(d.amount)}</span></p>
+          <p className="flex justify-between gap-3"><span className="text-white/75">Rendeu ({d.days} dias)</span><span>+{formatCurrency(d.yieldConta)}</span></p>
+          {d.cashback > 0 && <p className="flex justify-between gap-3"><span className="text-white/75">Cashback</span><span>+{formatCurrency(d.cashback)}</span></p>}
+          <p className="flex justify-between gap-3 border-t border-white/15 pt-1"><span className="text-white/75">Ainda rendendo depois</span><span>{formatCurrency(d.remainingAfter)}</span></p>
+          {d.kind === 'futura' && <p className="text-[10px] text-white/60">previsão com o CDI de hoje</p>}
+        </>
+      )}
+    </div>
+  );
+};
 
 /** Caixinha onde o dinheiro do cartão fica rendendo: a do mesmo banco e PF/PJ do cartão, com maior % do CDI. */
 const defaultAccountFor = (card: string, accounts: { name: string }[]) => {
@@ -49,12 +115,23 @@ export const InstallmentDetail: React.FC<Props> = ({ transaction, transactions, 
     [cdi, parcels, accountName, card, todayIso]
   );
   const paidCount = plan?.rows.filter((r) => r.paid).length || 0;
-  const maxYield = Math.max(1, ...(plan?.rows.map((r) => r.yieldConta + r.cashback) || [1]));
+  const chartData: TimelinePoint[] = useMemo(() => {
+    if (!plan) return [];
+    const start: TimelinePoint = {
+      key: 'compra', kind: 'compra', base: 0, value: plan.amount, top: compact(plan.amount), date: plan.purchaseDate,
+      label: 'Compra', amount: plan.amount, gain: 0, yieldConta: 0, cashback: 0, days: 0, remainingAfter: plan.amount,
+    };
+    return [start, ...plan.rows.map((r) => ({
+      key: `p${r.n}`, kind: (r.paid ? 'paga' : 'futura') as TimelinePoint['kind'], base: r.remainingAfter, value: r.amount,
+      top: `+${formatCurrency(r.yieldConta + r.cashback).replace(/\s/g, ' ')}`, date: r.dueDate, label: `${r.n}/${r.total}`,
+      amount: r.amount, gain: r.yieldConta + r.cashback, yieldConta: r.yieldConta, cashback: r.cashback, days: r.daysInvested, remainingAfter: r.remainingAfter,
+    }))];
+  }, [plan]);
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 glass-overlay" onClick={onClose}>
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-panel rounded-2xl p-6 sm:p-7 animate-in fade-in zoom-in duration-200"
+        className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto glass-panel rounded-2xl p-6 sm:p-7 animate-in fade-in zoom-in duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabeçalho */}
@@ -109,59 +186,41 @@ export const InstallmentDetail: React.FC<Props> = ({ transaction, transactions, 
               <CustomSelect value={accountName} onChange={setAccountName} options={yieldAccounts.map((a) => a.name)} buttonClassName="h-8 text-xs" />
             </div>
 
-            {/* Linha do tempo */}
-            <ol className="relative">
-              <li className="flex items-start gap-3 pb-4">
-                <div className="flex flex-col items-center">
-                  <span className="w-3 h-3 rounded-full bg-[#C4C240] ring-4 ring-[#C4C240]/20 mt-1" />
-                  <span className="w-px flex-1 min-h-6 bg-[#11310C]/15" />
-                </div>
-                <div className="pb-1">
-                  <p className="text-xs font-semibold text-[#11310C]">{fmtDate(plan.purchaseDate)} · Compra</p>
-                  <p className="text-[11px] text-[#11310C]/60">{formatCurrency(plan.amount)} ficam na caixinha e começam a render</p>
-                </div>
-              </li>
-              {plan.rows.map((r, idx) => {
-                const isNext = !r.paid && (idx === 0 || plan.rows[idx - 1].paid);
-                return (
-                  <li key={r.n} className="flex items-start gap-3">
-                    <div className="flex flex-col items-center self-stretch">
-                      <span
-                        className={`w-3 h-3 rounded-full mt-1.5 flex items-center justify-center ${
-                          r.paid ? 'bg-[#11310C]' : isNext ? 'bg-white border-2 border-[#11310C]' : 'bg-white border border-[#11310C]/30'
-                        }`}
-                      >
-                        {r.paid && <Check className="w-2 h-2 text-[#C4C240]" strokeWidth={4} />}
-                      </span>
-                      {idx < plan.rows.length - 1 && <span className={`w-px flex-1 ${r.paid ? 'bg-[#11310C]/40' : 'bg-[#11310C]/15'}`} />}
-                    </div>
-                    <div className={`flex-1 grid grid-cols-[1fr_auto] gap-x-3 pb-3 ${r.paid ? '' : 'opacity-70'}`}>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#11310C]">
-                          {fmtDate(r.dueDate)} · Parcela {r.n}/{r.total}
-                          {isNext && <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wider text-[#11310C] bg-[#C4C240]/40 px-1.5 py-0.5 rounded">próxima</span>}
-                        </p>
-                        <p className="text-[11px] text-[#11310C]/60">
-                          {formatCurrency(r.amount)} · rendeu {r.daysInvested} dias · ainda rendendo depois: {formatCurrency(r.remainingAfter)}
-                        </p>
-                        <div className="mt-1.5 h-1.5 rounded-full bg-[#11310C]/6 overflow-hidden flex" title="Rendimento + cashback desta parcela">
-                          <span className="h-full bg-[#54A6C9]" style={{ width: `${(r.yieldConta / maxYield) * 100}%` }} />
-                          <span className="h-full bg-[#C4C240]" style={{ width: `${(r.cashback / maxYield) * 100}%` }} />
-                        </div>
-                      </div>
-                      <div className="text-right text-[11px] leading-5">
-                        <p className="font-semibold text-[#11310C] tabular-nums">+{formatCurrency(r.yieldConta)}</p>
-                        {r.cashback > 0 && <p className="text-[#11310C]/60 tabular-nums">+{formatCurrency(r.cashback)} cashback</p>}
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+            {/* Linha do tempo em cascata: a compra cheia e cada parcela descendo até zerar */}
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 34, right: 4, left: 4, bottom: 0 }} barCategoryGap="18%">
+                  <defs>
+                    <pattern id="parcelaFutura" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <rect width="6" height="6" fill="#11310C" fillOpacity={0.06} />
+                      <line x1="0" y1="0" x2="0" y2="6" stroke="#11310C" strokeOpacity={0.35} strokeWidth={2} />
+                    </pattern>
+                  </defs>
+                  <XAxis dataKey="key" axisLine={{ stroke: '#11310C', strokeOpacity: 0.15 }} tickLine={false} interval={0} height={44} tick={<TimelineTick data={chartData} />} />
+                  <YAxis hide domain={[0, plan.amount * 1.02]} />
+                  <Tooltip cursor={{ fill: '#11310C', fillOpacity: 0.04 }} content={<TimelineTooltip />} />
+                  <Bar dataKey="base" stackId="w" fill="transparent" isAnimationActive={false} />
+                  <Bar dataKey="value" stackId="w" radius={[6, 6, 6, 6]} isAnimationActive={false}>
+                    {chartData.map((d) => (
+                      <Cell
+                        key={d.key}
+                        fill={d.kind === 'compra' ? '#C4C240' : d.kind === 'paga' ? '#11310C' : 'url(#parcelaFutura)'}
+                        stroke={d.kind === 'futura' ? '#11310C' : undefined}
+                        strokeOpacity={0.35}
+                        strokeDasharray={d.kind === 'futura' ? '3 3' : undefined}
+                      />
+                    ))}
+                    <LabelList dataKey="top" position="top" content={<TopLabel data={chartData} />} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#11310C]/60 border-t border-[#11310C]/10 pt-3">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#54A6C9]" /> rendimento</span>
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#C4C240]" /> cashback</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#C4C240]" /> compra</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#11310C]" /> parcela paga</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm border border-dashed border-[#11310C]/50" /> parcela futura</span>
+              <span>em cima: rendimento + cashback de cada parcela</span>
               <span className="sm:ml-auto">
                 Comparado a pagar tudo à vista em {fmtDate(plan.purchaseDate)}. CDI real até hoje; depois, a taxa atual.
               </span>
