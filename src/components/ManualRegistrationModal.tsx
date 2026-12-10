@@ -21,7 +21,13 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
   paymentOptions = ['PIX'],
 }) => {
   const [description, setDescription] = useState('');
-  const [type, setType] = useState<TransactionType>('expense');
+  // 'cashback' é um tipo só da tela: salva como reembolso na categoria Cashback (abate o gasto).
+  const [type, setTypeState] = useState<TransactionType | 'cashback'>('expense');
+  const setType = (next: TransactionType | 'cashback') => {
+    setTypeState(next);
+    if (next === 'cashback') setCategory('Cashback');
+    else if (category === 'Cashback') setCategory('Alimentação');
+  };
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('Alimentação');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
@@ -46,9 +52,9 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
       await onAddTransaction({
         date,
         description,
-        category,
+        category: type === 'cashback' ? 'Cashback' : category,
         amount: numAmount,
-        type,
+        type: type === 'cashback' ? 'reembolso' : type,
         paymentMethod,
         account: account.trim() || undefined,
         invoiceDueDateStr: dueDate ? dueDate : undefined,
@@ -117,7 +123,7 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
               <label className="block text-[11px] font-bold text-[#11310C]/70 uppercase tracking-wider mb-2">
                 Tipo de Operação
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 bg-[#11310C]/5 rounded-2xl border border-[#11310C]/10">
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 p-1 bg-[#11310C]/5 rounded-2xl border border-[#11310C]/10">
                 <button
                   type="button"
                   onClick={() => setType('income')}
@@ -166,6 +172,18 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
                   }`}
                 >
                   <span>Reembolso</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setType('cashback')}
+                  title="Dinheiro devolvido de compras (cashback, desconto na fatura): abate o gasto"
+                  className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
+                    type === 'cashback'
+                      ? 'bg-[#C4C240] text-[#11310C] shadow-xs'
+                      : 'text-[#11310C]/70 hover:text-[#11310C]'
+                  }`}
+                >
+                  <span>Cashback</span>
                 </button>
               </div>
             </div>
