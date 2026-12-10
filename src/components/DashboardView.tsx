@@ -443,7 +443,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       const price = subscriptionPriceForMonth(sub, chargeMonth);
       if (price > 0) {
         const card = (creditCards || []).find((c) => c.name === sub.paymentCard);
-        total += price * (1 - (card?.cashbackPct || 0) / 100);
+        total += price * (1 - (card?.cashbackOnInvoice !== false ? card?.cashbackPct || 0 : 0) / 100);
         names.push(sub.serviceName);
       }
     });

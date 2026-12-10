@@ -95,15 +95,18 @@ export async function loadFinanceData() {
   // então o valor cheio fica no extrato.
   const autoPayIds = new Set(cards.filter((c) => c.auto_pay).map((c) => String(c.id)));
   const cashbackById = new Map(cards.map((c) => [String(c.id), Number(c.cashback_pct) || 0]));
+  const onInvoiceById = new Map(cards.map((c) => [String(c.id), c.cashback_on_invoice !== false]));
   data.cards = (data.cards || []).map((card: any) => ({
     ...card,
     autoPay: autoPayIds.has(String(card.id)),
     cashbackPct: cashbackById.get(String(card.id)) || 0,
+    cashbackOnInvoice: onInvoiceById.get(String(card.id)) ?? true,
   }));
   // Cartão com cashback no pagamento da fatura (ex.: PicPay PJ, 1%): cada compra nele custa
   // esse tanto a menos. A fatura continua com o valor cheio; só o gasto diminui.
   const cashbackByName = new Map<string, number>(
-    (data.cards || []).filter((c: any) => c.cashbackPct > 0).map((c: any) => [String(c.name), c.cashbackPct])
+    // Só o cashback que vem na própria fatura abate sozinho; o que cai separado é lançado quando chega.
+    (data.cards || []).filter((c: any) => c.cashbackPct > 0 && c.cashbackOnInvoice).map((c: any) => [String(c.name), c.cashbackPct])
   );
   if (cashbackByName.size) {
     data.transactions = (data.transactions || []).map((tx: any) => {

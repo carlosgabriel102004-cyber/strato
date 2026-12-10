@@ -172,7 +172,7 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
         : d.kind === 'parcela'
         ? `Saiu ${formatCurrency(-d.delta)} do cofrinho para pagar a fatura`
         : d.kind === 'cashback'
-        ? `${String(card?.cashbackPct || 0).replace('.', ',')}% da parcela volta: +${formatCurrency(d.delta)}`
+        ? `${String(card?.cashbackPct || 0).replace('.', ',')}% da parcela volta: +${formatCurrency(d.delta)}${card?.cashbackOnInvoice === false ? ' (estimado: o banco credita separado, a data pode variar)' : ''}`
         : `Depois da última parcela, sobram ${formatCurrency(d.value)}: é o que você ganhou por parcelar`;
     return (
       <div className="liquid-glass-tooltip p-3 rounded-xl text-[#FAFBF6] text-xs space-y-1 max-w-[260px]">
@@ -220,7 +220,7 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
               <div className="p-4">
                 <p className="text-[10px] uppercase tracking-wider text-[#11310C]/55">Cashback das faturas</p>
                 <p className="font-serif text-xl font-semibold text-[#11310C] mt-1">{formatCurrency(tl.cashbackTotal)}</p>
-                <p className="text-[11px] text-[#11310C]/55">{card?.cashbackPct ? `${String(card.cashbackPct).replace('.', ',')}% por fatura · ${formatCurrency(tl.cashbackToDate)} até hoje` : 'sem cashback'}</p>
+                <p className="text-[11px] text-[#11310C]/55">{card?.cashbackPct ? (card.cashbackOnInvoice === false ? `${String(card.cashbackPct).replace('.', ',')}% estimado · cai separado` : `${String(card.cashbackPct).replace('.', ',')}% por fatura · ${formatCurrency(tl.cashbackToDate)} até hoje`) : 'sem cashback'}</p>
               </div>
               <div className="p-4 bg-[#11310C] text-[#FAFBF6]">
                 <p className="text-[10px] uppercase tracking-wider text-[#C4C240]">Ganho total</p>

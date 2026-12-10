@@ -36,7 +36,8 @@ export interface CreditCardSheet {
   status?: 'aberta' | 'fechada';
   isPaid?: boolean;
   autoPay?: boolean; // invoice paid by automatic debit: no payment reminder
-  cashbackPct?: number; // desconto/cashback ao pagar a fatura (ex.: 1 = 1%), abate o gasto
+  cashbackPct?: number; // cashback do cartão (ex.: 1 = 1%)
+  cashbackOnInvoice?: boolean; // true: vem descontado na fatura e abate o gasto sozinho; false: cai separado (lançar quando receber)
 }
 
 export interface Subscription {
