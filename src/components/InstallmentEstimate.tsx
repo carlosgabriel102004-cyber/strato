@@ -24,11 +24,11 @@ const ddmm = (iso: string) => fmtDate(iso).slice(0, 5);
 const num = (v: number) => Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const COLOR: Record<TimelineStep['kind'], string> = {
-  compra: 'var(--accent)',
-  rendimento: 'var(--chart-blue)',
-  parcela: 'var(--danger-solid)',
-  cashback: 'var(--accent)',
-  sobra: 'var(--chart-ink)',
+  compra: '#C4C240',
+  rendimento: '#54A6C9',
+  parcela: '#E13513',
+  cashback: '#C4C240',
+  sobra: '#11310C',
 };
 
 // Geometria fixa do gráfico, para desenhar as linhas que ligam uma barra à outra.
@@ -115,7 +115,7 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
           strokeDasharray={future ? '3 2' : undefined}
         />
         {next && next.kind !== 'sobra' && (
-          <line x1={x + width} x2={x + width + gapPx} y1={levelY} y2={levelY} stroke="var(--chart-ink)" strokeOpacity={0.35} strokeDasharray="3 3" />
+          <line x1={x + width} x2={x + width + gapPx} y1={levelY} y2={levelY} stroke="#11310C" strokeOpacity={0.35} strokeDasharray="3 3" />
         )}
         <text
           x={x + width / 2}
@@ -123,7 +123,7 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
           textAnchor="middle"
           fontSize={d.kind === 'compra' || d.kind === 'sobra' ? 11 : 10}
           fontWeight={700}
-          fill={d.kind === 'parcela' ? 'var(--danger-solid)' : 'var(--chart-ink)'}
+          fill={d.kind === 'parcela' ? '#E13513' : '#11310C'}
           fillOpacity={future ? 0.6 : 1}
         >
           {label}
@@ -139,11 +139,11 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
     const line2 = d.kind === 'compra' ? ddmm(d.date) : d.kind === 'parcela' ? ddmm(d.date) : d.kind === 'sobra' ? 'economia' : '';
     return (
       <g transform={`translate(${x},${y + 6})`}>
-        <text textAnchor="middle" fontSize={d.kind === 'parcela' || d.kind === 'compra' || d.kind === 'sobra' ? 11 : 9.5} fontWeight={d.kind === 'parcela' || d.kind === 'compra' || d.kind === 'sobra' ? 700 : 500} fill="var(--chart-ink)" fillOpacity={d.kind === 'rendimento' || d.kind === 'cashback' ? 0.6 : 1} dy={8}>
+        <text textAnchor="middle" fontSize={d.kind === 'parcela' || d.kind === 'compra' || d.kind === 'sobra' ? 11 : 9.5} fontWeight={d.kind === 'parcela' || d.kind === 'compra' || d.kind === 'sobra' ? 700 : 500} fill="#11310C" fillOpacity={d.kind === 'rendimento' || d.kind === 'cashback' ? 0.6 : 1} dy={8}>
           {line1}
         </text>
         {line2 && (
-          <text textAnchor="middle" fontSize={10} fill="var(--chart-ink)" fillOpacity={0.6} dy={22}>
+          <text textAnchor="middle" fontSize={10} fill="#11310C" fillOpacity={0.6} dy={22}>
             {line2}
           </text>
         )}
@@ -175,8 +175,8 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
         ? `${String(card?.cashbackPct || 0).replace('.', ',')}% da parcela volta: +${formatCurrency(d.delta)}${card?.cashbackOnInvoice === false ? ' (estimado: o banco credita separado, a data pode variar)' : ''}`
         : `Depois da última parcela, sobram ${formatCurrency(d.value)}: é quanto você economizou por parcelar`;
     return (
-      <div className="liquid-glass-tooltip p-3 rounded-xl text-brand-fg text-xs space-y-1 max-w-[260px]">
-        <p className="font-bold text-accent">{title}</p>
+      <div className="liquid-glass-tooltip p-3 rounded-xl text-[#FAFBF6] text-xs space-y-1 max-w-[260px]">
+        <p className="font-bold text-[#C4C240]">{title}</p>
         <p className="text-white/85">{text}</p>
         {d.kind !== 'sobra' && <p className="text-white/60">Saldo depois: {formatCurrency(d.balanceAfter)}</p>}
         {d.future && <p className="text-[10px] text-white/55">previsão com o CDI de hoje</p>}
@@ -185,16 +185,16 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
   };
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <div className="rounded-2xl border border-[#11310C]/10 bg-white/55 p-5 sm:p-6">
         {/* Cabeçalho */}
-        <div className="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-line">
+        <div className="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[#11310C]/10">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 shrink-0 rounded-2xl bg-brand flex items-center justify-center text-accent">
+            <div className="w-10 h-10 shrink-0 rounded-2xl bg-[#11310C] flex items-center justify-center text-[#C4C240]">
               <CreditCard className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-lg font-bold text-fg leading-tight truncate capitalize">{info?.base || transaction.description}</h3>
-              <p className="text-xs text-fg-3">
+              <h3 className="text-lg font-bold text-[#11310C] leading-tight truncate capitalize">{info?.base || transaction.description}</h3>
+              <p className="text-xs text-[#11310C]/60">
                 {transaction.paymentMethod} · compra em {fmtDate(purchaseDate)} · {parcels.length}x de {formatCurrency(parcels[0]?.amount || 0)}
               </p>
             </div>
@@ -202,34 +202,34 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
         </div>
 
         {!tl ? (
-          <p className="text-sm text-fg-3 py-10 text-center">Carregando o CDI…</p>
+          <p className="text-sm text-[#11310C]/60 py-10 text-center">Carregando o CDI…</p>
         ) : (
           <div className="space-y-5">
             {/* Resumo */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 rounded-2xl border border-line bg-surface overflow-hidden divide-x divide-y sm:divide-y-0 divide-line">
+            <div className="grid grid-cols-2 sm:grid-cols-4 rounded-2xl border border-[#11310C]/10 bg-white/55 overflow-hidden divide-x divide-y sm:divide-y-0 divide-[#11310C]/10">
               <div className="p-4">
-                <p className="text-[10px] uppercase tracking-wider text-fg-3">Valor da compra</p>
-                <p className="font-serif text-xl font-semibold text-fg mt-1">{formatCurrency(amount)}</p>
-                <p className="text-[11px] text-fg-3">{paidCount} de {parcels.length} pagas</p>
+                <p className="text-[10px] uppercase tracking-wider text-[#11310C]/55">Valor da compra</p>
+                <p className="font-serif text-xl font-semibold text-[#11310C] mt-1">{formatCurrency(amount)}</p>
+                <p className="text-[11px] text-[#11310C]/55">{paidCount} de {parcels.length} pagas</p>
               </div>
               <div className="p-4">
-                <p className="text-[10px] uppercase tracking-wider text-fg-3">Rendeu por parcelar</p>
-                <p className="font-serif text-xl font-semibold text-fg mt-1">{formatCurrency(tl.yieldTotal)}</p>
-                <p className="text-[11px] text-fg-3">{formatCurrency(tl.yieldToDate)} até hoje</p>
+                <p className="text-[10px] uppercase tracking-wider text-[#11310C]/55">Rendeu por parcelar</p>
+                <p className="font-serif text-xl font-semibold text-[#11310C] mt-1">{formatCurrency(tl.yieldTotal)}</p>
+                <p className="text-[11px] text-[#11310C]/55">{formatCurrency(tl.yieldToDate)} até hoje</p>
               </div>
               <div className="p-4">
-                <p className="text-[10px] uppercase tracking-wider text-fg-3">Cashback das faturas</p>
-                <p className="font-serif text-xl font-semibold text-fg mt-1">{formatCurrency(tl.cashbackTotal)}</p>
-                <p className="text-[11px] text-fg-3">{card?.cashbackPct ? (card.cashbackOnInvoice === false ? `${String(card.cashbackPct).replace('.', ',')}% estimado · cai separado` : `${String(card.cashbackPct).replace('.', ',')}% por fatura · ${formatCurrency(tl.cashbackToDate)} até hoje`) : 'sem cashback'}</p>
+                <p className="text-[10px] uppercase tracking-wider text-[#11310C]/55">Cashback das faturas</p>
+                <p className="font-serif text-xl font-semibold text-[#11310C] mt-1">{formatCurrency(tl.cashbackTotal)}</p>
+                <p className="text-[11px] text-[#11310C]/55">{card?.cashbackPct ? (card.cashbackOnInvoice === false ? `${String(card.cashbackPct).replace('.', ',')}% estimado · cai separado` : `${String(card.cashbackPct).replace('.', ',')}% por fatura · ${formatCurrency(tl.cashbackToDate)} até hoje`) : 'sem cashback'}</p>
               </div>
-              <div className="p-4 bg-brand text-brand-fg">
-                <p className="text-[10px] uppercase tracking-wider text-accent">Quanto economizei</p>
+              <div className="p-4 bg-[#11310C] text-[#FAFBF6]">
+                <p className="text-[10px] uppercase tracking-wider text-[#C4C240]">Quanto economizei</p>
                 <p className="font-serif text-xl font-semibold mt-1">{formatCurrency(tl.finalBalance)}</p>
                 <p className="text-[11px] text-white/70">= {((tl.finalBalance / Math.max(1, amount)) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% de desconto</p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-fg-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#11310C]/70">
               <span>O saldo da compra no cofrinho, passo a passo:</span>
               <CustomSelect value={accountName} onChange={setAccountName} options={yieldAccounts.map((a) => a.name)} buttonClassName="h-8 text-xs" />
             </div>
@@ -247,9 +247,9 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
                         </pattern>
                       ))}
                     </defs>
-                    <XAxis dataKey="key" axisLine={{ stroke: 'var(--chart-ink)', strokeOpacity: 0.15 }} tickLine={false} interval={0} height={AXIS_H} tick={<Tick />} />
+                    <XAxis dataKey="key" axisLine={{ stroke: '#11310C', strokeOpacity: 0.15 }} tickLine={false} interval={0} height={AXIS_H} tick={<Tick />} />
                     <YAxis hide domain={[0, yMax]} />
-                    <Tooltip cursor={{ fill: 'var(--chart-ink)', fillOpacity: 0.04 }} content={<Tip />} />
+                    <Tooltip cursor={{ fill: '#11310C', fillOpacity: 0.04 }} content={<Tip />} />
                     <Bar dataKey="value" isAnimationActive={false} shape={<StepShape />}>
                       {data.map((d) => (
                         <Cell key={d.key} />
@@ -260,12 +260,12 @@ export const InstallmentEstimate: React.FC<Props> = ({ transaction, transactions
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-fg-3 border-t border-line pt-3">
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-accent" /> compra / cashback</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#11310C]/60 border-t border-[#11310C]/10 pt-3">
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#C4C240]" /> compra / cashback</span>
               <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#54A6C9]" /> rendimento</span>
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-danger-solid" /> parcela paga</span>
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-brand" /> quanto economizei</span>
-              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm border border-dashed border-fg/50" /> previsão</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#E13513]" /> parcela paga</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-[#11310C]" /> quanto economizei</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm border border-dashed border-[#11310C]/50" /> previsão</span>
               <span className="sm:ml-auto">Comparado a pagar tudo à vista em {fmtDate(purchaseDate)}. CDI real até hoje; depois, a taxa atual.</span>
             </div>
           </div>

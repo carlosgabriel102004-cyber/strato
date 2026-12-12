@@ -204,39 +204,39 @@ export const MetasView: React.FC<MetasViewProps> = ({
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-fg tracking-tight">
-            Minhas <span className="italic font-medium text-fg-2">Metas</span> & Inteligência Artificial
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#11310C] tracking-tight">
+            Minhas <span className="italic font-medium text-[#11310C]/70">Metas</span> & Inteligência Artificial
           </h1>
         </div>
 
       </div>
 
       {/* Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 rounded-2xl border border-line bg-surface overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-line">
+      <div className="grid grid-cols-1 sm:grid-cols-3 rounded-2xl border border-[#11310C]/10 bg-white/55 overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-[#11310C]/10">
         {/* Card 1 */}
         <div className="p-5">
-          <span className="text-xs font-bold text-fg-2 uppercase tracking-wider block mb-2">
+          <span className="text-xs font-bold text-[#11310C]/70 uppercase tracking-wider block mb-2">
             Acumulado em Metas
           </span>
-          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-fg">
+          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-[#11310C]">
             {formatCurrency(totalGoalCurrent)}
           </div>
-          <p className="text-[11px] text-fg-3 mt-2 font-medium">
+          <p className="text-[11px] text-[#11310C]/60 mt-2 font-medium">
             Meta Total: {formatCurrency(totalGoalTarget)}
           </p>
         </div>
 
         {/* Card 2 */}
         <div className="p-5">
-          <span className="text-xs font-bold text-fg-2 uppercase tracking-wider block mb-2">
+          <span className="text-xs font-bold text-[#11310C]/70 uppercase tracking-wider block mb-2">
             Progresso Geral
           </span>
-          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-fg">
+          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-[#11310C]">
             {overallGoalProgress}%
           </div>
-          <div className="w-full bg-surface-3 h-2.5 rounded-full overflow-hidden mt-2">
+          <div className="w-full bg-[#11310C]/10 h-2.5 rounded-full overflow-hidden mt-2">
             <div
-              className="bg-accent h-full rounded-full transition-all duration-500"
+              className="bg-[#C4C240] h-full rounded-full transition-all duration-500"
               style={{ width: `${overallGoalProgress}%` }}
             />
           </div>
@@ -244,14 +244,14 @@ export const MetasView: React.FC<MetasViewProps> = ({
 
         {/* Card 3 */}
         <div className="p-5">
-          <span className="text-xs font-bold text-fg uppercase tracking-wider block mb-2 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-accent" />
+          <span className="text-xs font-bold text-[#11310C] uppercase tracking-wider block mb-2 flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5 text-[#C4C240]" />
             Aporte Mensal Previsto
           </span>
-          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-fg">
+          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-[#11310C]">
             {formatCurrency(goals.reduce((a, g) => a + (g.monthlyContribution || 0), 0))}
           </div>
-          <p className="text-[11px] text-fg-2 mt-2 font-medium">
+          <p className="text-[11px] text-[#11310C]/70 mt-2 font-medium">
             Aportado direto do orçamento líquido
           </p>
         </div>
@@ -262,19 +262,19 @@ export const MetasView: React.FC<MetasViewProps> = ({
         {/* Goals Cards (2 cols) */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between px-2">
-            <h3 className="text-lg font-extrabold text-fg">
-              Objetivos em <span className="font-serif italic font-bold text-xl text-accent">Andamento</span>
+            <h3 className="text-lg font-extrabold text-[#11310C]">
+              Objetivos em <span className="font-serif italic font-bold text-xl text-[#C4C240]">Andamento</span>
             </h3>
-            <span className="text-xs font-extrabold text-fg bg-surface px-3 py-1 rounded-full border border-line">
+            <span className="text-xs font-extrabold text-[#11310C] bg-white px-3 py-1 rounded-full border border-[#11310C]/10">
               {goals.length} metas cadastradas
             </span>
           </div>
 
           {goals.length === 0 ? (
-            <div className="p-8 text-center space-y-4 glass-card rounded-3xl border border-white/90 bg-surface">
-              <Target className="w-10 h-10 text-fg-4 mx-auto" />
-              <h4 className="font-extrabold text-base text-fg">Nenhuma Meta Definida</h4>
-              <p className="text-xs text-fg-2 max-w-md mx-auto font-medium">
+            <div className="p-8 text-center space-y-4 glass-card rounded-3xl border border-white/90 bg-white/60">
+              <Target className="w-10 h-10 text-[#11310C]/40 mx-auto" />
+              <h4 className="font-extrabold text-base text-[#11310C]">Nenhuma Meta Definida</h4>
+              <p className="text-xs text-[#11310C]/70 max-w-md mx-auto font-medium">
                 Sua lista de metas está limpa. Clique abaixo para cadastrar suas próprias metas ou selecione uma sugestão rápida:
               </p>
 
@@ -287,7 +287,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                     setTargetAmount('100000');
                     setMonthlyContribution('2500');
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-fg/20 text-fg text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-xl bg-[#11310C]/10 hover:bg-[#11310C]/20 text-[#11310C] text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   + Reserva de Emergência PJ
@@ -300,7 +300,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                     setTargetAmount('250000');
                     setMonthlyContribution('1500');
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-fg/20 text-fg text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-xl bg-[#11310C]/10 hover:bg-[#11310C]/20 text-[#11310C] text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   + Aposentadoria
@@ -313,7 +313,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                     setTargetAmount('300000');
                     setMonthlyContribution('2000');
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-surface-3 hover:bg-fg/20 text-fg text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-xl bg-[#11310C]/10 hover:bg-[#11310C]/20 text-[#11310C] text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   + Renda Passiva
@@ -323,7 +323,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
               <div className="pt-2">
                 <button
                   onClick={handleOpenModal}
-                  className="liquid-button inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold text-fg cursor-pointer"
+                  className="liquid-button inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold text-[#11310C] cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   Criar Minha Meta Personalizada
@@ -339,40 +339,40 @@ export const MetasView: React.FC<MetasViewProps> = ({
               return (
                 <div
                   key={goal.id}
-                  className="glass-card rounded-3xl p-5 border border-white/90 space-y-4 hover:border-accent transition-all flex flex-col justify-between"
+                  className="glass-card rounded-3xl p-5 border border-white/90 space-y-4 hover:border-[#C4C240] transition-all flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-surface-3 text-fg">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#11310C]/10 text-[#11310C]">
                         {goal.category}
                       </span>
-                      <span className="text-xs font-bold text-fg-3 flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-accent" />
+                      <span className="text-xs font-bold text-[#11310C]/60 flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-[#C4C240]" />
                         {formatGoalMonthYear(goal.deadline || goal.targetDate)}
                       </span>
                     </div>
 
-                    <h4 className="font-extrabold text-base text-fg">{goal.title}</h4>
+                    <h4 className="font-extrabold text-base text-[#11310C]">{goal.title}</h4>
 
                     {goal.targetAccount && (
-                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-fg bg-surface-2 px-2.5 py-1 rounded-xl border border-line w-fit">
-                        <span className="w-2 h-2 rounded-full bg-accent" />
+                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#11310C] bg-[#11310C]/5 px-2.5 py-1 rounded-xl border border-[#11310C]/10 w-fit">
+                        <span className="w-2 h-2 rounded-full bg-[#C4C240]" />
                         <span>Conta: {goal.targetAccount}</span>
                       </div>
                     )}
 
                     <div className="flex items-baseline justify-between pt-1">
                       <div>
-                        <span className="text-[10px] font-bold text-fg-3 uppercase block">Acumulado</span>
-                        <span className="text-lg font-black text-fg">{formatCurrency(goal.currentAmount)}</span>
+                        <span className="text-[10px] font-bold text-[#11310C]/50 uppercase block">Acumulado</span>
+                        <span className="text-lg font-black text-[#11310C]">{formatCurrency(goal.currentAmount)}</span>
                       </div>
                       <div className="text-right">
-                        <span className="text-[10px] font-bold text-fg-3 uppercase block">Meta & Aporte</span>
-                        <span className="text-sm font-bold text-fg-2">
+                        <span className="text-[10px] font-bold text-[#11310C]/50 uppercase block">Meta & Aporte</span>
+                        <span className="text-sm font-bold text-[#11310C]/80">
                           {formatCurrency(goal.targetAmount)}
                         </span>
                         {goal.monthlyContribution > 0 && (
-                          <span className="block text-[10px] font-extrabold text-ok">
+                          <span className="block text-[10px] font-extrabold text-emerald-800">
                             +{formatCurrency(goal.monthlyContribution)}/mês
                           </span>
                         )}
@@ -381,13 +381,13 @@ export const MetasView: React.FC<MetasViewProps> = ({
 
                     {/* Progress */}
                     <div className="space-y-1">
-                      <div className="flex justify-between text-[11px] font-bold text-fg-2">
+                      <div className="flex justify-between text-[11px] font-bold text-[#11310C]/70">
                         <span>{pct}% Concluído</span>
                         <span>Falta: {formatCurrency(remaining)}</span>
                       </div>
-                      <div className="w-full bg-surface-3 h-3 rounded-full overflow-hidden">
+                      <div className="w-full bg-[#11310C]/10 h-3 rounded-full overflow-hidden">
                         <div
-                          className="bg-brand h-full rounded-full transition-all duration-500"
+                          className="bg-[#11310C] h-full rounded-full transition-all duration-500"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -395,10 +395,10 @@ export const MetasView: React.FC<MetasViewProps> = ({
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 pt-3 border-t border-line">
+                  <div className="flex items-center gap-2 pt-3 border-t border-[#11310C]/10">
                     <button
                       onClick={() => setDepositGoalId(goal.id)}
-                      className="flex-1 py-2 rounded-xl bg-ok-soft hover:bg-emerald-200 text-ok font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
+                      className="flex-1 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Aportar</span>
@@ -406,9 +406,9 @@ export const MetasView: React.FC<MetasViewProps> = ({
 
                     <button
                       onClick={() => handleRunAiProjection(goal)}
-                      className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                      className="flex-1 py-2 rounded-xl bg-[#11310C] hover:bg-[#1c4815] text-[#FAFBF6] font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-accent" />
+                      <Sparkles className="w-3.5 h-3.5 text-[#C4C240]" />
                       <span>Projeção IA</span>
                     </button>
                   </div>
@@ -421,47 +421,47 @@ export const MetasView: React.FC<MetasViewProps> = ({
 
         {/* AI Calculations & Projection Panel (1 col) */}
         <div className="glass-card rounded-3xl p-6 border border-white/90 space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-line">
-            <div className="w-9 h-9 rounded-2xl bg-brand text-accent flex items-center justify-center">
+          <div className="flex items-center gap-2 pb-3 border-b border-[#11310C]/10">
+            <div className="w-9 h-9 rounded-2xl bg-[#11310C] text-[#C4C240] flex items-center justify-center">
               <Brain className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-extrabold text-base text-fg">Simulador & IA Gemini</h3>
-              <p className="text-xs text-fg-3">Projeção matemática com juros compostos</p>
+              <h3 className="font-extrabold text-base text-[#11310C]">Simulador & IA Gemini</h3>
+              <p className="text-xs text-[#11310C]/60">Projeção matemática com juros compostos</p>
             </div>
           </div>
 
           {!selectedGoalForAi ? (
-            <div className="p-6 text-center space-y-3 bg-surface rounded-2xl border border-line">
-              <Sparkles className="w-8 h-8 text-accent mx-auto" />
-              <h4 className="font-extrabold text-sm text-fg">Selecione uma Meta</h4>
-              <p className="text-xs text-fg-3 font-medium">
-                Clique no botão <span className="font-bold text-fg">"Projeção IA"</span> em qualquer card de meta para gerar uma análise financeira com prazos e táticas de aceleração.
+            <div className="p-6 text-center space-y-3 bg-white/60 rounded-2xl border border-[#11310C]/10">
+              <Sparkles className="w-8 h-8 text-[#C4C240] mx-auto" />
+              <h4 className="font-extrabold text-sm text-[#11310C]">Selecione uma Meta</h4>
+              <p className="text-xs text-[#11310C]/60 font-medium">
+                Clique no botão <span className="font-bold text-[#11310C]">"Projeção IA"</span> em qualquer card de meta para gerar uma análise financeira com prazos e táticas de aceleração.
               </p>
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="p-3 rounded-2xl bg-surface border border-line">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-fg-3 block">Analisando Meta</span>
-                <h4 className="font-extrabold text-sm text-fg">{selectedGoalForAi.title}</h4>
-                <p className="text-xs text-fg-2 mt-0.5">
+              <div className="p-3 rounded-2xl bg-white border border-[#11310C]/10">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#11310C]/50 block">Analisando Meta</span>
+                <h4 className="font-extrabold text-sm text-[#11310C]">{selectedGoalForAi.title}</h4>
+                <p className="text-xs text-[#11310C]/70 mt-0.5">
                   Alvo: {formatCurrency(selectedGoalForAi.targetAmount)} • Aporte: {formatCurrency(selectedGoalForAi.monthlyContribution)}/mês
                 </p>
               </div>
 
               {isCalculatingAi ? (
-                <div className="p-8 text-center space-y-3 bg-surface rounded-2xl border border-line">
-                  <RefreshCw className="w-6 h-6 text-fg animate-spin mx-auto" />
-                  <p className="text-xs font-bold text-fg">Calculando projeção com IA...</p>
+                <div className="p-8 text-center space-y-3 bg-white/80 rounded-2xl border border-[#11310C]/10">
+                  <RefreshCw className="w-6 h-6 text-[#11310C] animate-spin mx-auto" />
+                  <p className="text-xs font-bold text-[#11310C]">Calculando projeção com IA...</p>
                 </div>
               ) : (
                 aiAnalysis && (
-                  <div className="p-4 rounded-2xl bg-brand text-brand-fg space-y-3 shadow-md">
-                    <div className="flex items-center gap-2 text-accent text-xs font-extrabold uppercase tracking-wider">
+                  <div className="p-4 rounded-2xl bg-[#11310C] text-[#FAFBF6] space-y-3 shadow-md">
+                    <div className="flex items-center gap-2 text-[#C4C240] text-xs font-extrabold uppercase tracking-wider">
                       <Sparkles className="w-4 h-4" />
                       <span>Diagnóstico Gemini IA</span>
                     </div>
-                    <div className="text-xs leading-relaxed font-medium whitespace-pre-line text-brand-fg/90">
+                    <div className="text-xs leading-relaxed font-medium whitespace-pre-line text-[#FAFBF6]/90">
                       {aiAnalysis}
                     </div>
                   </div>
@@ -475,10 +475,10 @@ export const MetasView: React.FC<MetasViewProps> = ({
       {/* Modal: New Goal */}
       {isNewGoalModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="glass-card rounded-3xl max-w-md w-full p-6 border border-white space-y-4 shadow-none bg-surface">
-            <h3 className="text-lg font-extrabold text-fg">Criar Nova Meta Financeira</h3>
+          <div className="glass-card rounded-3xl max-w-md w-full p-6 border border-white space-y-4 shadow-2xl bg-white">
+            <h3 className="text-lg font-extrabold text-[#11310C]">Criar Nova Meta Financeira</h3>
 
-            <form onSubmit={handleCreateGoal} className="space-y-3 text-xs font-semibold text-fg">
+            <form onSubmit={handleCreateGoal} className="space-y-3 text-xs font-semibold text-[#11310C]">
               <div>
                 <label className="block mb-1">Título da Meta</label>
                 <div className="flex flex-wrap gap-1.5 mb-2">
@@ -488,7 +488,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                       setTitle('Reserva de emergência PJ');
                       setCategory('reserva');
                     }}
-                    className="text-[10px] px-2.5 py-1 rounded-lg bg-surface-2 hover:bg-surface-3 text-fg font-extrabold cursor-pointer"
+                    className="text-[10px] px-2.5 py-1 rounded-lg bg-[#11310C]/5 hover:bg-[#11310C]/10 text-[#11310C] font-extrabold cursor-pointer"
                   >
                     + Reserva de emergência PJ
                   </button>
@@ -498,7 +498,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                       setTitle('Aposentadoria');
                       setCategory('aposentadoria');
                     }}
-                    className="text-[10px] px-2.5 py-1 rounded-lg bg-surface-2 hover:bg-surface-3 text-fg font-extrabold cursor-pointer"
+                    className="text-[10px] px-2.5 py-1 rounded-lg bg-[#11310C]/5 hover:bg-[#11310C]/10 text-[#11310C] font-extrabold cursor-pointer"
                   >
                     + Aposentadoria
                   </button>
@@ -508,7 +508,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                       setTitle('Renda passiva');
                       setCategory('imovel');
                     }}
-                    className="text-[10px] px-2.5 py-1 rounded-lg bg-surface-2 hover:bg-surface-3 text-fg font-extrabold cursor-pointer"
+                    className="text-[10px] px-2.5 py-1 rounded-lg bg-[#11310C]/5 hover:bg-[#11310C]/10 text-[#11310C] font-extrabold cursor-pointer"
                   >
                     + Renda passiva
                   </button>
@@ -519,23 +519,23 @@ export const MetasView: React.FC<MetasViewProps> = ({
                   placeholder="Ex: Reserva de emergência PJ, Aposentadoria, Renda passiva"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-line-strong focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full p-2.5 rounded-xl border border-[#11310C]/15 focus:outline-none focus:ring-2 focus:ring-[#C4C240]"
                 />
               </div>
 
               <div>
-                <label className="block mb-1 font-bold text-fg">Conta Vinculada (Origem / Destino)</label>
+                <label className="block mb-1 font-bold text-[#11310C]">Conta Vinculada (Origem / Destino)</label>
                 <CustomSelect
                   value={targetAccount}
                   onChange={(val) => handleAccountSelect(val)}
                   className="w-full"
-                  buttonClassName="w-full p-2.5 bg-surface border border-line-strong text-xs font-bold"
+                  buttonClassName="w-full p-2.5 bg-white border border-[#11310C]/15 text-xs font-bold"
                   options={availableAccounts.map((acc) => ({
                     value: acc.name,
                     label: `${acc.label || acc.name} (${formatCurrency(acc.balance)})`,
                   }))}
                 />
-                <p className="text-[10px] text-fg-3 mt-1">
+                <p className="text-[10px] text-[#11310C]/60 mt-1">
                   Ao escolher a conta, o valor atual de <strong>{formatCurrency(availableAccounts.find(a => a.name === targetAccount)?.balance || 0)}</strong> é carregado automaticamente.
                 </p>
               </div>
@@ -549,7 +549,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                     placeholder="100000"
                     value={targetAmount}
                     onChange={(e) => setTargetAmount(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-line-strong focus:outline-none focus:ring-2 focus:ring-accent"
+                    className="w-full p-2.5 rounded-xl border border-[#11310C]/15 focus:outline-none focus:ring-2 focus:ring-[#C4C240]"
                   />
                 </div>
                 <div>
@@ -559,7 +559,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                     placeholder="Auto-preenchido"
                     value={currentAmount}
                     onChange={(e) => setCurrentAmount(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-line-strong focus:outline-none focus:ring-2 focus:ring-accent bg-slate-50 font-bold"
+                    className="w-full p-2.5 rounded-xl border border-[#11310C]/15 focus:outline-none focus:ring-2 focus:ring-[#C4C240] bg-slate-50 font-bold"
                   />
                 </div>
               </div>
@@ -572,7 +572,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                     placeholder="1500"
                     value={monthlyContribution}
                     onChange={(e) => setMonthlyContribution(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-line-strong focus:outline-none focus:ring-2 focus:ring-accent"
+                    className="w-full p-2.5 rounded-xl border border-[#11310C]/15 focus:outline-none focus:ring-2 focus:ring-[#C4C240]"
                   />
                 </div>
                 <div>
@@ -581,7 +581,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                     type="month"
                     value={deadline}
                     onChange={(e) => setDeadline(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-line-strong focus:outline-none focus:ring-2 focus:ring-accent"
+                    className="w-full p-2.5 rounded-xl border border-[#11310C]/15 focus:outline-none focus:ring-2 focus:ring-[#C4C240]"
                   />
                 </div>
               </div>
@@ -592,7 +592,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                   value={category}
                   onChange={(val) => setCategory(val as any)}
                   className="w-full"
-                  buttonClassName="w-full p-2.5 bg-surface border border-line-strong"
+                  buttonClassName="w-full p-2.5 bg-white border border-[#11310C]/15"
                   options={[
                     { value: 'reserva', label: 'Reserva de Emergência' },
                     { value: 'imovel', label: 'Imóvel / Casa Própria' },
@@ -608,13 +608,13 @@ export const MetasView: React.FC<MetasViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsNewGoalModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-surface-2 hover:bg-surface-2 text-fg-2 font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-brand-fg font-bold cursor-pointer shadow-md"
+                  className="flex-1 py-2.5 rounded-xl bg-[#11310C] hover:bg-[#1b4814] text-[#FAFBF6] font-bold cursor-pointer shadow-md"
                 >
                   Salvar Meta
                 </button>
@@ -627,10 +627,10 @@ export const MetasView: React.FC<MetasViewProps> = ({
       {/* Modal: Quick Deposit */}
       {depositGoalId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="glass-card rounded-3xl max-w-sm w-full p-6 border border-white space-y-4 shadow-none bg-surface">
-            <h3 className="text-lg font-extrabold text-fg">Registrar Aporte na Meta</h3>
+          <div className="glass-card rounded-3xl max-w-sm w-full p-6 border border-white space-y-4 shadow-2xl bg-white">
+            <h3 className="text-lg font-extrabold text-[#11310C]">Registrar Aporte na Meta</h3>
 
-            <form onSubmit={handleDepositSubmit} className="space-y-3 text-xs font-semibold text-fg">
+            <form onSubmit={handleDepositSubmit} className="space-y-3 text-xs font-semibold text-[#11310C]">
               <div>
                 <label className="block mb-1">Valor do Aporte (R$)</label>
                 <input
@@ -639,7 +639,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                   placeholder="500"
                   value={depositAmount}
                   onChange={(e) => setDepositAmount(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-line-strong focus:outline-none focus:ring-2 focus:ring-accent text-base font-bold"
+                  className="w-full p-2.5 rounded-xl border border-[#11310C]/15 focus:outline-none focus:ring-2 focus:ring-[#C4C240] text-base font-bold"
                 />
               </div>
 
@@ -647,7 +647,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setDepositGoalId(null)}
-                  className="flex-1 py-2.5 rounded-xl bg-surface-2 hover:bg-surface-2 text-fg-2 font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold cursor-pointer"
                 >
                   Cancelar
                 </button>

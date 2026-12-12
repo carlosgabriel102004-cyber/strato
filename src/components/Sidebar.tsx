@@ -1,58 +1,48 @@
 import React, { useState } from 'react';
-import { Settings, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { TABS } from './NavTabs';
 import { TomatoIcon } from './TomatoIcon';
 
 interface SidebarProps {
   activeTab: string;
   onSelectTab: (tabId: string) => void;
-  pinned: boolean;
-  onTogglePin: () => void;
-  mobileOpen: boolean;
-  onCloseMobile: () => void;
 }
 
 /**
- * Menu lateral na cor da casa. Recolhido é um trilho de 64px só com ícones; aberto tem 224px
- * (abre ao passar o mouse, ou fica fixo). O item ativo fica "encaixado" na cor da página, como uma aba.
+ * Menu lateral recolhível: fica só com os ícones e abre ao passar o mouse
+ * (no celular, abre e fecha com um toque).
  */
-export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, pinned, onTogglePin, mobileOpen, onCloseMobile }) => {
-  const [hover, setHover] = useState(false);
-  const open = pinned || hover || mobileOpen;
-  const floating = (hover && !pinned) || mobileOpen;
+export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab }) => {
+  const [open, setOpen] = useState(false);
   const items = [...TABS, { id: 'configuracoes', label: 'Configurações', icon: Settings }];
 
   const go = (id: string) => {
     onSelectTab(id);
-    setHover(false);
-    onCloseMobile();
+    setOpen(false);
   };
 
   return (
     <>
-      {mobileOpen && <div className="fixed inset-0 z-[55] glass-overlay md:hidden" onClick={onCloseMobile} />}
+      {open && <div className="fixed inset-0 z-[55] bg-[#11310C]/10 md:hidden" onClick={() => setOpen(false)} />}
       <aside
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-        aria-label="Menu principal"
-        className={`fixed left-0 top-0 bottom-0 z-[60] flex-col overflow-hidden text-nav-fg transition-[width] duration-200 ease-out ${
-          mobileOpen ? 'flex' : 'hidden md:flex'
-        } ${open ? 'w-56' : 'w-16'} ${floating ? 'shadow-[var(--shadow-float)]' : ''}`}
-        style={{ background: 'linear-gradient(180deg, var(--nav-bg) 0%, var(--nav-bg-2) 100%)' }}
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
+        className={`fixed left-0 top-0 bottom-0 z-[60] flex flex-col bg-[#FCFCFA] border-r border-[#11310C]/10 transition-[width] duration-200 ease-out overflow-hidden ${
+          open ? 'w-60 shadow-[8px_0_24px_-12px_rgba(17,49,12,0.18)]' : 'w-14'
+        }`}
       >
         <button
-          type="button"
-          onClick={() => go('dashboard')}
-          className="flex items-center gap-3 h-[52px] px-[18px] shrink-0 cursor-pointer"
+          onClick={() => (open ? go('dashboard') : setOpen(true))}
+          className="flex items-center gap-3 h-[60px] px-[14px] shrink-0 cursor-pointer border-b border-[#11310C]/8"
           title="Strato"
         >
           <TomatoIcon className="w-7 h-7 shrink-0" />
-          <span className={`font-serif font-semibold text-[19px] tracking-tight text-white whitespace-nowrap transition-opacity duration-150 ${open ? 'opacity-100' : 'opacity-0'}`}>
+          <span className={`font-serif font-semibold text-xl tracking-tight text-[#11310C] whitespace-nowrap transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`}>
             Strato
           </span>
         </button>
 
-        <nav className="flex-1 flex flex-col gap-0.5 pt-3 pb-2 pl-2">
+        <nav className="flex-1 flex flex-col gap-0.5 py-3 px-2">
           {items.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -66,29 +56,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, pinned
                   go(tab.id);
                 }}
                 title={open ? undefined : tab.label}
-                aria-current={active ? 'page' : undefined}
-                className={`relative flex items-center gap-3 h-9 pl-[14px] text-[13px] whitespace-nowrap transition-colors duration-150 ${
+                className={`relative flex items-center gap-3 h-10 px-[11px] rounded-lg text-[13px] whitespace-nowrap transition-colors ${
                   isSettings ? 'mt-auto' : ''
-                } ${
-                  active
-                    ? 'bg-bg text-fg font-semibold rounded-l-lg'
-                    : 'mr-2 rounded-lg hover:bg-white/8 hover:text-white'
-                }`}
+                } ${active ? 'bg-[#11310C] text-[#FAFBF6] font-semibold' : 'text-[#11310C]/70 hover:bg-[#11310C]/5 hover:text-[#11310C]'}`}
               >
-                {active && (
-                  <>
-                    {/* cantos côncavos que "encaixam" o item na página */}
-                    <span aria-hidden className="absolute right-0 -top-2 w-2 h-2" style={{ background: 'radial-gradient(circle at 0 0, transparent 7.5px, var(--bg) 8px)' }} />
-                    <span aria-hidden className="absolute right-0 -bottom-2 w-2 h-2" style={{ background: 'radial-gradient(circle at 0 100%, transparent 7.5px, var(--bg) 8px)' }} />
-                  </>
-                )}
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-brand-text' : ''}`} />
-                <span className={`transition-opacity duration-150 ${open ? 'opacity-100' : 'opacity-0'}`}>
+                <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-[#C4C240]' : ''}`} />
+                <span className={`transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`}>
                   {tab.label}
                   {'italicWord' in tab && tab.italicWord ? <span className="font-serif italic ml-1">{tab.italicWord}</span> : null}
                 </span>
                 {'badge' in tab && tab.badge && open && (
-                  <span className={`ml-auto mr-2 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${active ? 'bg-accent text-on-accent' : 'bg-white/10 text-white/70'}`}>
+                  <span className={`ml-auto text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${active ? 'bg-[#C4C240] text-[#11310C]' : 'bg-[#11310C]/8 text-[#11310C]/70'}`}>
                     {tab.badge}
                   </span>
                 )}
@@ -96,18 +74,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab, pinned
             );
           })}
         </nav>
-
-        <div className="hidden md:block shrink-0 border-t border-white/10 p-2">
-          <button
-            type="button"
-            onClick={onTogglePin}
-            className="w-full flex items-center gap-3 h-9 pl-[14px] rounded-lg text-[13px] whitespace-nowrap hover:bg-white/8 hover:text-white cursor-pointer transition-colors duration-150"
-            title={pinned ? 'Recolher menu' : 'Fixar menu aberto'}
-          >
-            {pinned ? <PanelLeftClose className="w-4 h-4 shrink-0" /> : <PanelLeftOpen className="w-4 h-4 shrink-0" />}
-            <span className={`transition-opacity duration-150 ${open ? 'opacity-100' : 'opacity-0'}`}>{pinned ? 'Recolher menu' : 'Fixar menu aberto'}</span>
-          </button>
-        </div>
       </aside>
     </>
   );

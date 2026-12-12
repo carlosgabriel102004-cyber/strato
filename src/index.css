@@ -1,276 +1,111 @@
 @import "tailwindcss";
 
-/* O tema escuro é ligado pelo atributo data-theme="dark" no <html> (script no index.html). */
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
-
-/* ── Tokens ──────────────────────────────────────────────────────────────
-   Neutros tingidos com o verde da casa. A cor da casa (#11310C) é a cor de ação;
-   o verde-limão (#C4C240) é da marca e dos dados "bons"; vermelho, âmbar e azul
-   ficam para falha/saída, atenção e informação. Nada de hex solto nos componentes. */
-:root {
-  --bg: #f5f6f1;            /* fundo da página */
-  --surface: #ffffff;       /* cartões */
-  --surface-2: #f0f2eb;     /* hover, cabeçalho de tabela, campo */
-  --surface-3: #e6e9e0;     /* pressionado, chip */
-  --line: #e1e5db;          /* borda 1px */
-  --line-strong: #cbd2c3;
-
-  --fg: #152313;            /* texto primário */
-  --fg-2: #4a5646;          /* secundário (7,6:1 no branco) */
-  --fg-3: #687363;          /* terciário (4,8:1) */
-  --fg-4: #9aa394;          /* apagado: desabilitado, dica */
-
-  --brand: #11310c;         /* cor da casa: ação principal, item ativo */
-  --brand-hover: #1b4614;
-  --brand-fg: #f7f9f3;      /* texto sobre a cor da casa */
-  --brand-text: #11310c;    /* cor da casa usada como texto/ícone */
-  --brand-soft: #e6ede2;    /* seleção suave */
-
-  --accent: #c4c240;        /* verde-limão da marca: logo, ícone ativo no menu, dado "bom" */
-  --accent-soft: #f2f4d6;
-  --accent-text: #5c5a0a;   /* texto sobre accent-soft */
-
-  --danger: #b9301a;        /* texto de falha / saída */
-  --danger-solid: #e13513;
-  --danger-soft: #fcece8;
-  --danger-line: #f2c8be;
-  --warn: #8f5209;
-  --warn-soft: #fbf1de;
-  --warn-line: #eed6a6;
-  --info: #23627f;
-  --info-soft: #e6f2f7;
-  --info-line: #c2dde9;
-  --ok: #2c6a26;
-  --ok-soft: #e8f2e4;
-  --ok-line: #c6dfbd;
-
-  /* superfície invertida: destaques escuros, dicas dos gráficos */
-  --inverse: #11310c;
-  --inverse-fg: #f7f9f3;
-  --on-accent: #11310c;   /* texto sobre o verde-limão (os dois temas) */
-
-  /* menu lateral */
-  --nav-bg: #11310c;
-  --nav-bg-2: #0c2608;
-  --nav-fg: rgba(247, 249, 243, 0.72);
-
-  /* gráficos */
-  --chart-ink: #11310c;
-  --chart-grid: rgba(17, 49, 12, 0.08);
-  --chart-blue: #54a6c9;
-  --chart-purple: #a377cf;
-
-  --shadow-float: 0 12px 32px -12px rgba(17, 49, 12, 0.28), 0 2px 6px rgba(17, 49, 12, 0.06);
-  --ring: 0 0 0 3px rgba(17, 49, 12, 0.22);
-  color-scheme: light;
-}
-
-[data-theme='dark'] {
-  --bg: #0d110c;
-  --surface: #141913;
-  --surface-2: #1a2018;
-  --surface-3: #222920;
-  --line: #262e24;
-  --line-strong: #363f33;
-
-  --fg: #e8ece4;
-  --fg-2: #b6beb0;
-  --fg-3: #8b9486;
-  --fg-4: #5e6659;
-
-  /* no escuro o verde da casa clareia para continuar visível e legível */
-  --brand: #356a2b;
-  --brand-hover: #3f7b34;
-  --brand-fg: #f2f5ec;
-  --brand-text: #a3d58e;
-  --brand-soft: rgba(110, 170, 90, 0.16);
-
-  --accent: #d2d061;
-  --accent-soft: rgba(196, 194, 64, 0.14);
-  --accent-text: #dedc7a;
-
-  --danger: #f2846a;
-  --danger-solid: #e8502f;
-  --danger-soft: rgba(225, 53, 19, 0.14);
-  --danger-line: rgba(242, 132, 106, 0.32);
-  --warn: #e7b25d;
-  --warn-soft: rgba(231, 178, 93, 0.12);
-  --warn-line: rgba(231, 178, 93, 0.3);
-  --info: #86c4df;
-  --info-soft: rgba(134, 196, 223, 0.12);
-  --info-line: rgba(134, 196, 223, 0.3);
-  --ok: #93c97f;
-  --ok-soft: rgba(147, 201, 127, 0.12);
-  --ok-line: rgba(147, 201, 127, 0.3);
-
-  --inverse: #24301f;
-  --inverse-fg: #f2f5ec;
-
-  --nav-bg: #121b10;
-  --nav-bg-2: #0b1209;
-  --nav-fg: rgba(232, 236, 228, 0.66);
-
-  --chart-ink: #e8ece4;
-  --chart-grid: rgba(232, 236, 228, 0.08);
-  --chart-blue: #6fb8d8;
-  --chart-purple: #b996dc;
-
-  --shadow-float: 0 0 0 1px var(--line-strong);
-  --ring: 0 0 0 3px rgba(163, 213, 142, 0.35);
-  color-scheme: dark;
-}
-
-@theme inline {
+@theme {
   --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Fraunces Variable', Georgia, serif;
 
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
-  --radius-3xl: 16px;
+  /* cantos menos arredondados em todo o app */
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
 
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-surface-3: var(--surface-3);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-fg: var(--fg);
-  --color-fg-2: var(--fg-2);
-  --color-fg-3: var(--fg-3);
-  --color-fg-4: var(--fg-4);
-  --color-brand: var(--brand);
-  --color-brand-hover: var(--brand-hover);
-  --color-brand-fg: var(--brand-fg);
-  --color-brand-text: var(--brand-text);
-  --color-brand-soft: var(--brand-soft);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-text: var(--accent-text);
-  --color-danger: var(--danger);
-  --color-danger-solid: var(--danger-solid);
-  --color-danger-soft: var(--danger-soft);
-  --color-danger-line: var(--danger-line);
-  --color-warn: var(--warn);
-  --color-warn-soft: var(--warn-soft);
-  --color-warn-line: var(--warn-line);
-  --color-info: var(--info);
-  --color-info-soft: var(--info-soft);
-  --color-info-line: var(--info-line);
-  --color-ok: var(--ok);
-  --color-ok-soft: var(--ok-soft);
-  --color-ok-line: var(--ok-line);
-  --color-inverse: var(--inverse);
-  --color-inverse-fg: var(--inverse-fg);
-  --color-on-accent: var(--on-accent);
-  --color-nav-fg: var(--nav-fg);
+  --color-citron: #C4C240;
+  --color-citron-hover: #B5B333;
+  --color-citron-light: #EEF1AE;
+  --color-citron-subtle: #F7F9E3;
 
-  /* nomes antigos, apontando para os tokens */
-  --color-citron: var(--accent);
-  --color-darkgreen: var(--brand);
-  --color-chilired: var(--danger-solid);
-}
+  --color-darkgreen: #11310C;
+  --color-darkgreen-light: #1A4713;
+  --color-darkgreen-subtle: #E8EFE6;
 
-@layer base {
-  html {
-    background: var(--bg);
-  }
-  body {
-    font-variant-numeric: tabular-nums;
-    -webkit-font-smoothing: antialiased;
-    color: var(--fg);
-    background: var(--bg);
-  }
-  ::selection {
-    background: color-mix(in oklab, var(--accent) 35%, transparent);
-  }
-  :focus-visible {
-    outline: 2px solid var(--brand-text);
-    outline-offset: 2px;
-    border-radius: 6px;
-  }
-  button:disabled {
-    cursor: not-allowed;
-  }
+  --color-chilired: #E13513;
+  --color-chilired-hover: #C92A0A;
+  --color-chilired-subtle: #FDECE9;
+
+  --color-beige-bg: #F8F9F3;
+  --color-beige-surface: #FCFCFA;
+  --color-beige-card: #FFFFFF;
 }
 
 @layer utilities {
-  /* Cartão: branco sobre o fundo, borda de 1px, sem sombra */
+  /* Superfícies planas e discretas (antes: efeito de vidro) */
   .glass-card {
-    background: var(--surface);
-    border: 1px solid var(--line) !important;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(17, 49, 12, 0.08) !important;
     box-shadow: none;
   }
+
   .glass-pill {
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(17, 49, 12, 0.08);
   }
+
   .glass-dark-card {
-    background: var(--inverse);
-    color: var(--inverse-fg);
-    border: 1px solid var(--inverse);
+    background: #11310C;
+    border: 1px solid #11310C;
   }
+
   .liquid-button {
-    background: var(--brand);
-    color: var(--brand-fg);
-    transition: background-color 0.15s ease-out;
+    background: #C4C240;
+    transition: background-color 0.15s ease;
   }
+
   .liquid-button:hover {
-    background: var(--brand-hover);
+    background: #B5B333;
   }
+
   .liquid-glow-citron,
   .liquid-glow-red {
     display: none;
   }
+
   .glaze-shine {
     position: relative;
     overflow: hidden;
   }
 
-  /* Camada atrás de gavetas e confirmações */
+  /* Liquid glass claro: pop-ups, menus e controles */
   .glass-overlay {
-    background: color-mix(in oklab, var(--nav-bg-2) 45%, transparent);
+    background: rgba(17, 49, 12, 0.38);
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
   }
-  /* O que flutua (gaveta, popover, confirmação): superfície + sombra (no escuro, só borda) */
+  /* vidro fosco: quase opaco, para o conteúdo de trás não atrapalhar a leitura */
   .glass-panel {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-float);
+    background: linear-gradient(160deg, rgba(252, 252, 250, 0.985) 0%, rgba(248, 249, 243, 0.965) 100%);
+    backdrop-filter: blur(30px) saturate(160%);
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 30px 70px -28px rgba(17, 49, 12, 0.5),
+      0 0 0 1px rgba(17, 49, 12, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
   }
   .glass-control {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(17, 49, 12, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
   }
-  .glass-control:hover,
-  .glass-control:focus {
-    background: var(--surface-2);
-    border-color: var(--line-strong);
-  }
+  .glass-control:hover, .glass-control:focus { background: rgba(255, 255, 255, 0.8); border-color: rgba(17, 49, 12, 0.22); }
   .glass-field {
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    color: var(--fg);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(17, 49, 12, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
-  .glass-field::placeholder {
-    color: var(--fg-4);
-  }
-  .glass-field:focus {
-    border-color: var(--brand);
-    box-shadow: var(--ring);
-    outline: none;
-  }
+  .glass-field:focus { background: rgba(255, 255, 255, 0.9); border-color: rgba(17, 49, 12, 0.45); outline: none; }
 
   /* Seletor do Strato */
   .st-select-panel {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    box-shadow: var(--shadow-float);
+    background: #FCFCFA;
+    border: 1px solid rgba(17, 49, 12, 0.12);
+    border-radius: 12px;
+    box-shadow: 0 22px 50px -20px rgba(17, 49, 12, 0.45), 0 2px 6px rgba(17, 49, 12, 0.06);
     overflow: hidden;
     transform-origin: top center;
-    animation: st-select-in 0.14s ease-out;
+    animation: st-select-in 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.15);
   }
   .st-select-bar {
     position: absolute;
@@ -278,54 +113,56 @@
     right: 4px;
     top: 0;
     border-radius: 6px;
-    background: var(--surface-2);
-    box-shadow: inset 2px 0 0 var(--brand);
-    transition: transform 0.14s ease-out, height 0.14s ease-out;
+    background: rgba(17, 49, 12, 0.07);
+    box-shadow: inset 2px 0 0 #11310C;
+    transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.14s ease;
     pointer-events: none;
   }
 
-  /* Dica dos gráficos: superfície invertida, opaca */
+  /* Liquid glass: vidro escuro translúcido, o gráfico aparece desfocado por trás */
   .liquid-glass-tooltip {
     position: relative;
-    background: var(--inverse);
-    color: var(--inverse-fg);
-    border: 1px solid var(--inverse);
-    box-shadow: var(--shadow-float);
+    background: linear-gradient(160deg, rgba(17, 49, 12, 0.80) 0%, rgba(17, 49, 12, 0.66) 100%);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      0 18px 40px -16px rgba(17, 49, 12, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(196, 194, 64, 0.18);
   }
-
-  /* Números sempre alinhados */
-  .num {
-    font-variant-numeric: tabular-nums;
+  .liquid-glass-tooltip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 45%);
   }
 }
 
-/* Barra de rolagem discreta */
+body {
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(0, 0, 0, 0.02);
 }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--fg) 14%, transparent);
+  background: rgba(17, 49, 12, 0.15);
   border-radius: 99px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklab, var(--fg) 26%, transparent);
-  background-clip: padding-box;
+  background: rgba(17, 49, 12, 0.3);
 }
 
 @keyframes st-select-in {
-  from { opacity: 0; translate: 0 -4px; }
-  to { opacity: 1; translate: 0 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+  from { opacity: 0; scale: 0.97; translate: 0 -4px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
 }

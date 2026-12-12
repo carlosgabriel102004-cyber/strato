@@ -127,14 +127,14 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         aria-expanded={open}
         onClick={() => (open ? close() : openMenu())}
         onKeyDown={(e) => { if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openMenu(); } }}
-        className={`group flex items-center justify-between gap-2 h-10 px-3 rounded-lg glass-field text-[13px] font-medium text-fg cursor-pointer transition-colors ${open ? '!border-fg/45 !bg-surface' : ''} ${buttonClassName}`}
+        className={`group flex items-center justify-between gap-2 h-10 px-3 rounded-lg glass-field text-[13px] font-medium text-[#11310C] cursor-pointer transition-colors ${open ? '!border-[#11310C]/45 !bg-white/90' : ''} ${buttonClassName}`}
       >
         <span className="flex items-center gap-1.5 min-w-0">
           {icon}
-          {labelPrefix && <span className="text-fg-3 font-normal">{labelPrefix}</span>}
-          <span className={`truncate ${selected || value ? '' : 'text-fg-4 font-normal'}`}>{selected?.label || value || placeholder || 'Selecione…'}</span>
+          {labelPrefix && <span className="text-[#11310C]/55 font-normal">{labelPrefix}</span>}
+          <span className={`truncate ${selected || value ? '' : 'text-[#11310C]/40 font-normal'}`}>{selected?.label || value || placeholder || 'Selecione…'}</span>
         </span>
-        <ChevronDown className={`w-3.5 h-3.5 text-fg-3 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-[#11310C]/50 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && pos && createPortal(
@@ -147,14 +147,14 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           className="st-select-panel outline-none"
         >
           {showSearch && (
-            <div className="flex items-center gap-2 px-3 h-10 border-b border-line">
-              <Search className="w-3.5 h-3.5 text-fg-4 shrink-0" />
+            <div className="flex items-center gap-2 px-3 h-10 border-b border-[#11310C]/8">
+              <Search className="w-3.5 h-3.5 text-[#11310C]/40 shrink-0" />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={creatable ? 'Buscar ou digitar novo…' : 'Buscar…'}
-                className="w-full bg-transparent text-[13px] text-fg placeholder-fg-4 focus:outline-none"
+                className="w-full bg-transparent text-[13px] text-[#11310C] placeholder-[#11310C]/35 focus:outline-none"
               />
             </div>
           )}
@@ -172,19 +172,19 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                   data-i={i}
                   onMouseEnter={() => setActive(i)}
                   onClick={() => choose(opt)}
-                  className="relative w-full flex items-center gap-2.5 h-9 px-2.5 rounded-md text-left text-[13px] text-fg cursor-pointer"
+                  className="relative w-full flex items-center gap-2.5 h-9 px-2.5 rounded-md text-left text-[13px] text-[#11310C] cursor-pointer"
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${isSelected ? 'bg-accent' : 'bg-transparent'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${isSelected ? 'bg-[#C4C240]' : 'bg-transparent'}`} />
                   {isCreate ? (
-                    <span className="flex items-center gap-1.5 truncate"><Plus className="w-3.5 h-3.5 text-fg-3" />Usar “{opt.label}”</span>
+                    <span className="flex items-center gap-1.5 truncate"><Plus className="w-3.5 h-3.5 text-[#11310C]/50" />Usar “{opt.label}”</span>
                   ) : (
                     <span className={`truncate ${isSelected ? 'font-semibold' : ''}`}>{opt.label}</span>
                   )}
-                  {i === active && <CornerDownLeft className="w-3 h-3 ml-auto text-fg-4 shrink-0" />}
+                  {i === active && <CornerDownLeft className="w-3 h-3 ml-auto text-[#11310C]/30 shrink-0" />}
                 </button>
               );
             })}
-            {rows.length === 0 && <p className="px-3 py-3 text-xs text-fg-3">Nada encontrado.</p>}
+            {rows.length === 0 && <p className="px-3 py-3 text-xs text-[#11310C]/50">Nada encontrado.</p>}
           </div>
         </div>,
         document.body

@@ -95,19 +95,19 @@ export const NavTabs: React.FC<NavTabsProps> = ({ activeTab, onSelectTab }) => {
               }}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer relative ${
                 isActive
-                  ? 'bg-brand text-brand-fg shadow-md shadow-brand/20 ring-1 ring-accent/40'
-                  : 'glass-pill text-fg-2 hover:text-fg hover:bg-surface'
+                  ? 'bg-[#11310C] text-[#FAFBF6] shadow-md shadow-[#11310C]/20 ring-1 ring-[#C4C240]/40'
+                  : 'glass-pill text-[#11310C]/80 hover:text-[#11310C] hover:bg-white'
               }`}
             >
               <Icon
                 className={`w-4 h-4 ${
-                  isActive ? 'text-accent' : 'text-fg-3'
+                  isActive ? 'text-[#C4C240]' : 'text-[#11310C]/60'
                 }`}
               />
               <span>
                 {tab.label}{' '}
                 {tab.italicWord && (
-                  <span className="font-serif italic font-bold text-sm ml-0.5 text-accent">
+                  <span className="font-serif italic font-bold text-sm ml-0.5 text-[#C4C240]">
                     {tab.italicWord}
                   </span>
                 )}
@@ -117,8 +117,8 @@ export const NavTabs: React.FC<NavTabsProps> = ({ activeTab, onSelectTab }) => {
                 <span
                   className={`text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-md ${
                     isActive
-                      ? 'bg-accent text-on-accent'
-                      : 'bg-surface-3 text-fg'
+                      ? 'bg-[#C4C240] text-[#11310C]'
+                      : 'bg-[#11310C]/10 text-[#11310C]'
                   }`}
                 >
                   {tab.badge}

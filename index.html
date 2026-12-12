@@ -5,21 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Strato — Gestão Financeira Inteligente & Planilhas</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="color-scheme" content="light dark" />
-    <script>
-      // Aplica o tema antes de desenhar a página (sem piscar): claro, escuro ou o do sistema.
-      (function () {
-        try {
-          var pref = localStorage.getItem('strato:theme') || 'system';
-          var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        } catch (e) {
-          document.documentElement.dataset.theme = 'light';
-        }
-      })();
-    </script>
   </head>
-  <body class="bg-bg text-fg antialiased">
+  <body class="bg-[#F9FAf6] text-[#11310C] antialiased selection:bg-[#C4C240]/30">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

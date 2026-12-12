@@ -12,27 +12,27 @@ interface LoginScreenProps {
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({ isLoading, isLoggingIn, onGoogleLogin, authError }) => {
   return (
-    <div className="min-h-screen bg-bg text-fg font-sans flex items-center justify-center px-4 py-10">
+    <div className="min-h-screen bg-[#F8F9F3] text-[#11310C] font-sans flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-surface shadow-sm border border-line flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-white shadow-sm border border-[#11310C]/10 flex items-center justify-center">
             <TomatoIcon className="w-7 h-7" />
           </div>
           <span className="text-3xl font-extrabold tracking-tight">Strato</span>
         </div>
 
-        <div className="bg-surface rounded-[28px] border border-line shadow-[0_20px_60px_-30px_rgba(17,49,12,0.35)] p-8">
+        <div className="bg-white rounded-[28px] border border-[#11310C]/10 shadow-[0_20px_60px_-30px_rgba(17,49,12,0.35)] p-8">
           {isLoading ? (
-            <div className="flex flex-col items-center gap-3 py-8 text-fg-2">
+            <div className="flex flex-col items-center gap-3 py-8 text-[#11310C]/70">
               <Loader2 className="w-6 h-6 animate-spin" />
               <span className="text-sm font-semibold">Carregando…</span>
             </div>
           ) : (
             <>
               <h1 className="text-2xl font-extrabold leading-tight">
-                Entre para ver suas <span className="font-serif italic text-accent-text">finanças</span>
+                Entre para ver suas <span className="font-serif italic text-[#A9A72E]">finanças</span>
               </h1>
-              <p className="mt-2 text-sm text-fg-2">
+              <p className="mt-2 text-sm text-[#11310C]/70">
                 Seus dados ficam no banco do Strato e só aparecem para a sua conta.
               </p>
 
@@ -40,7 +40,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ isLoading, isLoggingIn
                 type="button"
                 onClick={onGoogleLogin}
                 disabled={isLoggingIn}
-                className="mt-6 w-full py-3.5 rounded-2xl bg-brand text-brand-fg font-bold text-sm flex items-center justify-center gap-2 hover:bg-brand-hover transition-colors disabled:opacity-60 cursor-pointer"
+                className="mt-6 w-full py-3.5 rounded-2xl bg-[#11310C] text-[#FAFBF6] font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#1c4a14] transition-colors disabled:opacity-60 cursor-pointer"
               >
                 {isLoggingIn ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -56,18 +56,18 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ isLoading, isLoggingIn
               </button>
 
               {authError && (
-                <div className="mt-5 rounded-2xl bg-danger-soft border border-danger-line/20 p-4 text-xs">
-                  <div className="flex items-center gap-2 font-bold text-danger">
+                <div className="mt-5 rounded-2xl bg-[#FDECE8] border border-[#E8402A]/20 p-4 text-xs">
+                  <div className="flex items-center gap-2 font-bold text-[#B5301E]">
                     <AlertTriangle className="w-4 h-4" />
                     {authError.title}
                   </div>
-                  <p className="mt-1.5 text-fg-2">{authError.solution}</p>
+                  <p className="mt-1.5 text-[#11310C]/80">{authError.solution}</p>
                   {authError.helpUrl && (
                     <a
                       href={authError.helpUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 font-bold text-fg underline"
+                      className="mt-2 inline-flex items-center gap-1 font-bold text-[#11310C] underline"
                     >
                       Abrir configuração <ExternalLink className="w-3 h-3" />
                     </a>
@@ -75,8 +75,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ isLoading, isLoggingIn
                 </div>
               )}
 
-              <div className="mt-6 flex items-center gap-2 text-[11px] text-fg-3">
-                <ShieldCheck className="w-4 h-4 text-accent-text" />
+              <div className="mt-6 flex items-center gap-2 text-[11px] text-[#11310C]/60">
+                <ShieldCheck className="w-4 h-4 text-[#A9A72E]" />
                 Acesso protegido por conta Google
               </div>
             </>
