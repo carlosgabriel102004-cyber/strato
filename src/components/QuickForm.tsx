@@ -70,7 +70,7 @@ export const QuickForm: React.FC<QuickFormProps> = ({ open, title, subtitle, fie
     }
   };
 
-  const input = 'w-full h-10 px-3 rounded-lg glass-field text-[13px] text-[#11310C] placeholder-[#11310C]/35 transition-colors';
+  const input = 'w-full h-10 px-3 rounded-lg glass-field text-[13px] text-fg placeholder-fg-4 transition-colors';
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 glass-overlay" onClick={onClose}>
@@ -79,20 +79,20 @@ export const QuickForm: React.FC<QuickFormProps> = ({ open, title, subtitle, fie
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md glass-panel rounded-2xl"
       >
-        <div className="flex items-start justify-between px-6 pt-5 pb-4 border-b border-[#11310C]/8">
+        <div className="flex items-start justify-between px-6 pt-5 pb-4 border-b border-line">
           <div>
-            <h3 className="font-serif text-xl font-semibold text-[#11310C]">{title}</h3>
-            {subtitle && <p className="text-xs text-[#11310C]/55 mt-0.5">{subtitle}</p>}
+            <h3 className="font-serif text-xl font-semibold text-fg">{title}</h3>
+            {subtitle && <p className="text-xs text-fg-3 mt-0.5">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} className="p-1.5 rounded-lg hover:bg-[#11310C]/5 cursor-pointer" aria-label="Fechar">
-            <X className="w-4 h-4 text-[#11310C]/60" />
+          <button type="button" onClick={onClose} className="p-1.5 rounded-lg hover:bg-surface-2 cursor-pointer" aria-label="Fechar">
+            <X className="w-4 h-4 text-fg-3" />
           </button>
         </div>
 
         <div className="px-6 py-5 grid grid-cols-2 gap-x-3 gap-y-4 max-h-[65vh] overflow-y-auto">
           {fields.map((f) => (
             <label key={f.name} className={f.half ? 'col-span-1' : 'col-span-2'}>
-              <span className="block text-[11px] font-medium uppercase tracking-[0.1em] text-[#11310C]/55 mb-1.5">{f.label}</span>
+              <span className="block text-[11px] font-medium uppercase tracking-[0.1em] text-fg-3 mb-1.5">{f.label}</span>
               {f.type === 'select' ? (
                 <CustomSelect
                   className="w-full"
@@ -111,18 +111,18 @@ export const QuickForm: React.FC<QuickFormProps> = ({ open, title, subtitle, fie
                   onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))}
                 />
               )}
-              {f.hint && <span className="block text-[11px] text-[#11310C]/45 mt-1">{f.hint}</span>}
+              {f.hint && <span className="block text-[11px] text-fg-4 mt-1">{f.hint}</span>}
             </label>
           ))}
         </div>
 
-        {error && <p className="px-6 -mt-1 pb-3 text-xs font-medium text-[#E13513]">{error}</p>}
+        {error && <p className="px-6 -mt-1 pb-3 text-xs font-medium text-danger">{error}</p>}
 
         <div className="flex justify-end gap-2 px-6 pb-5">
-          <button type="button" onClick={onClose} className="h-10 px-4 rounded-lg text-[13px] font-medium text-[#11310C]/70 hover:bg-[#11310C]/5 cursor-pointer">
+          <button type="button" onClick={onClose} className="h-10 px-4 rounded-lg text-[13px] font-medium text-fg-2 hover:bg-surface-2 cursor-pointer">
             Cancelar
           </button>
-          <button type="submit" disabled={saving} className="h-10 px-5 rounded-lg bg-[#11310C] text-[#FAFBF6] text-[13px] font-semibold disabled:opacity-60 cursor-pointer">
+          <button type="submit" disabled={saving} className="h-10 px-5 rounded-lg bg-brand text-brand-fg text-[13px] font-semibold disabled:opacity-60 cursor-pointer">
             {saving ? 'Salvando…' : submitLabel}
           </button>
         </div>

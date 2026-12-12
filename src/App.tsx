@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { AnimatePresence, motion } from 'motion/react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
+import { TABS } from './components/NavTabs';
 import { ManualRegistrationModal } from './components/ManualRegistrationModal';
 import { DashboardView } from './components/DashboardView';
 import { ResumoView, BalanceAccountInfo } from './components/ResumoView';
@@ -524,6 +525,17 @@ export function App() {
   const monthsList = Object.keys(monthsData);
   const currentMonthSummary = monthsData[selectedMonth] || monthsData[getCurrentMonthLabel()] || monthsData['Setembro 2026'] || monthsData['Agosto 2026'];
 
+  // Menu lateral: fixo aberto ou recolhido (lembrado no navegador); no celular abre por cima
+  const [navPinned, setNavPinned] = useState<boolean>(() => {
+    try { return localStorage.getItem('strato:navPinned') === '1'; } catch { return false; }
+  });
+  const toggleNavPinned = () => setNavPinned((v) => {
+    try { localStorage.setItem('strato:navPinned', v ? '0' : '1'); } catch { /* sem memória */ }
+    return !v;
+  });
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const pageTitle = [...TABS, { id: 'configuracoes', label: 'Configurações' }].find((t) => t.id === activeTab)?.label || 'Strato';
+
   const paymentReminders = useMemo(
     () => buildPaymentReminders(new Date(), getCurrentMonthLabel(), subscriptions, subscriptionPayments, creditCards, cardInvoicePayments, transactions),
     [subscriptions, subscriptionPayments, creditCards, cardInvoicePayments, transactions]
@@ -705,15 +717,18 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9F3] text-[#11310C] font-sans selection:bg-[#C4C240] selection:text-[#11310C] pl-14">
+    <div className={`min-h-screen bg-bg text-fg font-sans transition-[padding] duration-200 ease-out ${navPinned ? 'md:pl-56' : 'md:pl-16'}`}>
       {syncError && (
-        <div className="bg-[#E8402A] text-white text-xs font-semibold px-4 py-2 text-center">
+        <div className="bg-danger-solid text-white text-xs font-semibold px-4 py-2 text-center">
           Não foi possível carregar seus dados: {syncError}{' '}
           <button className="underline font-bold" onClick={() => fetchLiveSheets()}>Tentar de novo</button>
         </div>
       )}
       {/* Header Bar */}
       <Header
+        pageTitle={pageTitle}
+        reminders={paymentReminders}
+        onOpenMobileNav={() => setMobileNavOpen(true)}
         selectedMonth={selectedMonth}
         onMonthChange={setSelectedMonth}
         monthsList={monthsList}
@@ -732,7 +747,14 @@ export function App() {
         addOptions={addOptionsForTab}
       />
 
-      <Sidebar activeTab={activeTab} onSelectTab={handleSelectTab} />
+      <Sidebar
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        pinned={navPinned}
+        onTogglePin={toggleNavPinned}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
+      />
 
       {/* Main Content Area */}
       <main className="transition-all duration-300 pt-6">
@@ -755,6 +777,7 @@ export function App() {
                 }))}
                 subscriptions={subscriptions}
                 selectedMonth={selectedMonth}
+                reminders={paymentReminders}
                 onNavigateToTab={handleSelectTab}
                 onOpenManualModal={() => setIsManualModalOpen(true)}
                 onUpdateMonthData={handleUpdateMonthSummary}

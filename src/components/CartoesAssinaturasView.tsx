@@ -158,45 +158,45 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-1">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#11310C] tracking-tight">
-            Faturas de <span className="italic font-medium text-[#11310C]/70">Cartões</span> & Assinaturas Fixas
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-fg tracking-tight">
+            Faturas de <span className="italic font-medium text-fg-2">Cartões</span> & Assinaturas Fixas
           </h1>
         </div>
 
       </div>
 
       {/* Top Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 rounded-2xl border border-[#11310C]/10 bg-white/55 overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-[#11310C]/10">
+      <div className="grid grid-cols-1 sm:grid-cols-3 rounded-2xl border border-line bg-surface overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-line">
         <div className="p-7">
-          <span className="text-[11px] font-bold text-[#11310C]/60 uppercase tracking-wider block mb-2">
+          <span className="text-[11px] font-bold text-fg-3 uppercase tracking-wider block mb-2">
             Total em Faturas Abertas
           </span>
-          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-[#11310C]">
+          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-fg">
             {formatCurrency(totalInvoices)}
           </div>
-          <p className="text-[11px] text-[#11310C]/60 mt-2 font-medium">Consolidado dos cartões pendentes</p>
+          <p className="text-[11px] text-fg-3 mt-2 font-medium">Consolidado dos cartões pendentes</p>
         </div>
 
         <div className="p-7">
-          <span className="text-[11px] font-bold text-[#11310C]/60 uppercase tracking-wider block mb-2">
+          <span className="text-[11px] font-bold text-fg-3 uppercase tracking-wider block mb-2">
             Total Assinaturas Ativas
           </span>
-          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-[#11310C]">
+          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-fg">
             {formatCurrency(totalSubscriptionsMonthly)}
           </div>
-          <p className="text-[11px] text-[#11310C]/60 mt-2 font-medium">
+          <p className="text-[11px] text-fg-3 mt-2 font-medium">
             {activeSubs.length} assinaturas ativas ({pausedSubs.length} pausadas)
           </p>
         </div>
 
         <div className="p-7">
-          <span className="text-[11px] font-bold text-[#11310C]/60 uppercase tracking-wider block mb-2">
+          <span className="text-[11px] font-bold text-fg-3 uppercase tracking-wider block mb-2">
             Economia por Assinaturas Pausadas
           </span>
-          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-amber-800">
+          <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-warn">
             {formatCurrency(totalPausedMonthly)} /mês
           </div>
-          <p className="text-[11px] text-[#11310C]/60 mt-2 font-medium truncate">
+          <p className="text-[11px] text-fg-3 mt-2 font-medium truncate">
             {pausedSubs.length > 0 ? `${pausedSubs.length} pausadas: ${pausedSubs.map(s => s.serviceName).join(', ')}` : 'Nenhuma assinatura pausada'}
           </p>
         </div>
@@ -204,13 +204,13 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
 
       {/* Credit Cards Invoice Cycle Section */}
       <div className="glass-card rounded-3xl p-6 border border-white/90 space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-[#11310C]/10">
+        <div className="flex items-center justify-between pb-3 border-b border-line">
           <div>
-            <h3 className="text-lg font-extrabold text-[#11310C]">
-              Ciclos de <span className="font-serif italic font-bold text-xl text-[#C4C240]">Abertura & Fechamento</span> dos Cartões
+            <h3 className="text-lg font-extrabold text-fg">
+              Ciclos de <span className="font-serif italic font-bold text-xl text-accent">Abertura & Fechamento</span> dos Cartões
             </h3>
           </div>
-          <span className="text-xs text-[#11310C]/55">{creditCards.length} cartões</span>
+          <span className="text-xs text-fg-3">{creditCards.length} cartões</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -220,14 +220,14 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
             return (
               <div
                 key={card.id}
-                className={`p-5 rounded-2xl border border-[#11310C]/10 bg-white/55 space-y-3 transition-colors ${isPaid ? 'opacity-70' : ''}`}
+                className={`p-5 rounded-2xl border border-line bg-surface space-y-3 transition-colors ${isPaid ? 'opacity-70' : ''}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <CreditCard className="w-4 h-4 text-[#11310C]/50" />
+                    <CreditCard className="w-4 h-4 text-fg-3" />
                     <div>
-                      <h4 className="font-semibold text-[13px] text-[#11310C]">{card.name}</h4>
-                      <span className="text-[10px] font-semibold text-[#11310C]/60">
+                      <h4 className="font-semibold text-[13px] text-fg">{card.name}</h4>
+                      <span className="text-[10px] font-semibold text-fg-3">
                         {card.bank} • Final {card.lastDigits || '****'}
                       </span>
                     </div>
@@ -235,12 +235,12 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
 
                   <div className="flex items-center gap-1">
                     {isPaid ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#11310C]/60">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-fg-3">
                         <CheckCircle2 className="w-3 h-3" />
                         Paga
                       </span>
                     ) : (
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#E13513]">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-danger">
                         {card.autoPay ? 'Débito automático' : card.status === 'fechada' ? 'Fechada' : 'Aberta'}
                       </span>
                     )}
@@ -248,31 +248,31 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-end justify-between text-xs text-[#11310C]/60">
+                  <div className="flex items-end justify-between text-xs text-fg-3">
                     <span>Fatura atual</span>
-                    <span className={`font-serif text-2xl font-semibold tracking-tight ${isPaid ? 'text-[#11310C]/60 line-through' : 'text-[#11310C]'}`}>
+                    <span className={`font-serif text-2xl font-semibold tracking-tight ${isPaid ? 'text-fg-3 line-through' : 'text-fg'}`}>
                       {formatCurrency(card.currentInvoice)}
                     </span>
                   </div>
                   {(card.cashbackPct || 0) > 0 && card.currentInvoice > 0 && (
-                    <div className="flex items-center justify-between text-[11px] text-[#11310C]/60">
+                    <div className="flex items-center justify-between text-[11px] text-fg-3">
                       <span>
                         {String(card.cashbackPct).replace('.', ',')}% de cashback {card.cashbackOnInvoice === false ? '(cai separado: lance quando receber)' : 'no pagamento'}
                       </span>
-                      <span className={`font-semibold ${card.cashbackOnInvoice === false ? 'text-[#11310C]/60' : 'text-emerald-800'}`}>
+                      <span className={`font-semibold ${card.cashbackOnInvoice === false ? 'text-fg-3' : 'text-ok'}`}>
                         {card.cashbackOnInvoice === false ? '~ ' : '− '}{formatCurrency(card.currentInvoice * (card.cashbackPct || 0) / 100)}
                       </span>
                     </div>
                   )}
-                  <div className="w-full bg-[#11310C]/8 h-1 rounded-full overflow-hidden">
+                  <div className="w-full bg-surface-2 h-1 rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${isPaid ? 'bg-[#11310C]/40' : 'bg-[#11310C]'}`}
+                      className={`h-full rounded-full ${isPaid ? 'bg-fg/40' : 'bg-brand'}`}
                       style={{ width: `${Math.min(100, isPaid ? 0 : (card.currentInvoice / card.limit) * 100)}%` }}
                     />
                   </div>
 
                   {/* Limit Section with Editable Limit */}
-                  <div className="flex items-center justify-between text-[11px] text-[#11310C]/60">
+                  <div className="flex items-center justify-between text-[11px] text-fg-3">
                     <span>Limite</span>
                     {editingCardId === card.id ? (
                       <div className="flex items-center gap-1">
@@ -280,11 +280,11 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                           type="number"
                           value={tempLimit}
                           onChange={(e) => setTempLimit(e.target.value)}
-                          className="w-20 px-1.5 py-0.5 rounded border border-[#11310C]/30 bg-white text-xs font-extrabold text-[#11310C] focus:outline-none"
+                          className="w-20 px-1.5 py-0.5 rounded border border-line-strong bg-surface text-xs font-extrabold text-fg focus:outline-none"
                         />
                         <button
                           onClick={() => handleSaveEditLimit(card.id)}
-                          className="p-1 rounded bg-[#11310C] text-[#C4C240] hover:bg-[#11310C]/80 cursor-pointer"
+                          className="p-1 rounded bg-brand text-accent hover:bg-brand-hover cursor-pointer"
                           title="Salvar Limite"
                         >
                           <Check className="w-3 h-3" />
@@ -292,10 +292,10 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                       </div>
                     ) : (
                       <div className="flex items-center gap-1.5">
-                        <strong className="text-[#11310C] font-extrabold">{formatCurrency(card.limit)}</strong>
+                        <strong className="text-fg font-extrabold">{formatCurrency(card.limit)}</strong>
                         <button
                           onClick={() => handleStartEditLimit(card)}
-                          className="p-1 rounded-md text-[#11310C]/60 hover:text-[#11310C] hover:bg-[#11310C]/10 transition-colors cursor-pointer"
+                          className="p-1 rounded-md text-fg-3 hover:text-fg hover:bg-surface-3 transition-colors cursor-pointer"
                           title="Mudar limite do cartão"
                         >
                           <Edit2 className="w-3 h-3" />
@@ -306,9 +306,9 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                 </div>
 
                 {/* Dates & Mark Paid Action */}
-                <div className="flex items-center justify-between text-[11px] text-[#11310C]/60 pt-2 border-t border-[#11310C]/8">
-                  <span>Fecha dia <strong className="font-semibold text-[#11310C]">{card.closingDay}</strong></span>
-                  <span>Vence dia <strong className="font-semibold text-[#11310C]">{card.dueDay}</strong></span>
+                <div className="flex items-center justify-between text-[11px] text-fg-3 pt-2 border-t border-line">
+                  <span>Fecha dia <strong className="font-semibold text-fg">{card.closingDay}</strong></span>
+                  <span>Vence dia <strong className="font-semibold text-fg">{card.dueDay}</strong></span>
                 </div>
 
                 {/* Mark as Paid Toggle Button */}
@@ -317,8 +317,8 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                     onClick={() => onToggleCardPaid(card.id)}
                     className={`w-full h-9 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                       isPaid
-                        ? 'text-[#11310C]/60 hover:bg-[#11310C]/5'
-                        : 'border border-[#11310C]/15 text-[#11310C] hover:bg-[#11310C]/5'
+                        ? 'text-fg-3 hover:bg-surface-2'
+                        : 'border border-line-strong text-fg hover:bg-surface-2'
                     }`}
                   >
                     <CheckCircle2 className="w-4 h-4" />
@@ -333,15 +333,15 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
 
       {/* Subscriptions Section */}
       <div className="glass-card rounded-3xl p-6 border border-white/90 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#11310C]/10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-line">
           <div>
-            <h3 className="text-lg font-extrabold text-[#11310C]">
-              <span className="font-serif italic font-bold text-xl text-[#C4C240]">Assinaturas</span> & contas fixas
+            <h3 className="text-lg font-extrabold text-fg">
+              <span className="font-serif italic font-bold text-xl text-accent">Assinaturas</span> & contas fixas
             </h3>
-<p className="text-xs text-[#11310C]/60">Ativas primeiro. As pausadas não entram nas previsões.</p>
+<p className="text-xs text-fg-3">Ativas primeiro. As pausadas não entram nas previsões.</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs font-extrabold text-[#11310C]">
+            <span className="text-xs font-extrabold text-fg">
               Custo Fixo Ativo: {formatCurrency(totalSubscriptionsMonthly)}
             </span>
           </div>
@@ -364,17 +364,17 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
             return (
               <div
                 key={sub.id}
-                className={`p-5 rounded-2xl border border-[#11310C]/10 bg-white/55 space-y-3 transition-colors ${isActive ? '' : 'opacity-60'}`}
+                className={`p-5 rounded-2xl border border-line bg-surface space-y-3 transition-colors ${isActive ? '' : 'opacity-60'}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#11310C]/6 text-[#11310C]/70">
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-surface-2 text-fg-2">
                       {getServiceIcon(sub.serviceName, sub.category)}
                     </div>
                     <div>
-                      <h4 className="font-semibold text-sm text-[#11310C]">{sub.serviceName}</h4>
-                      <span className="text-[11px] text-[#11310C]/60 block">
-                        {sub.paymentCard || 'PIX'}{sub.renewalDay ? ` · dia ${sub.renewalDay}` : ''} · <span className={isActive ? '' : 'font-semibold text-[#11310C]'}>{isActive ? 'ativa' : 'pausada'}</span>
+                      <h4 className="font-semibold text-sm text-fg">{sub.serviceName}</h4>
+                      <span className="text-[11px] text-fg-3 block">
+                        {sub.paymentCard || 'PIX'}{sub.renewalDay ? ` · dia ${sub.renewalDay}` : ''} · <span className={isActive ? '' : 'font-semibold text-fg'}>{isActive ? 'ativa' : 'pausada'}</span>
                       </span>
                     </div>
                   </div>
@@ -382,12 +382,12 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                   <div className="text-right">
                     <div className="flex items-center justify-end gap-0.5 -mt-1 -mr-1 mb-0.5">
                       {onToggleSubscriptionStatus && (
-                        <button onClick={() => onToggleSubscriptionStatus(sub.id)} className="h-7 px-2 rounded-lg text-[11px] font-medium text-[#11310C]/60 hover:text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer">
+                        <button onClick={() => onToggleSubscriptionStatus(sub.id)} className="h-7 px-2 rounded-lg text-[11px] font-medium text-fg-3 hover:text-fg hover:bg-surface-2 cursor-pointer">
                           {isActive ? 'Pausar' : 'Ativar'}
                         </button>
                       )}
                       {onUpdateSubscription && (
-                        <button title="Editar assinatura" onClick={() => { setEditingSubscription(sub); setIsAddSubscriptionOpen(true); }} className="p-1.5 rounded-lg text-[#11310C]/45 hover:text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer">
+                        <button title="Editar assinatura" onClick={() => { setEditingSubscription(sub); setIsAddSubscriptionOpen(true); }} className="p-1.5 rounded-lg text-fg-4 hover:text-fg hover:bg-surface-2 cursor-pointer">
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                       )}
@@ -398,30 +398,30 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                             if (!window.confirm(`Excluir a assinatura "${sub.serviceName}"? Os lançamentos já feitos no extrato não são apagados.`)) return;
                             onDeleteSubscription(sub.id).catch((e) => window.alert(e.message));
                           }}
-                          className="p-1.5 rounded-lg text-[#11310C]/45 hover:text-[#E13513] hover:bg-[#E13513]/5 cursor-pointer"
+                          className="p-1.5 rounded-lg text-fg-4 hover:text-danger hover:bg-danger-solid/5 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
-                    <span className="font-serif font-semibold text-xl tracking-tight text-[#11310C] block">
+                    <span className="font-serif font-semibold text-xl tracking-tight text-fg block">
                       {formatCurrency(personalMonthlyPrice)}
                     </span>
-                    <span className="text-[10px] text-[#11310C]/60 font-semibold">
+                    <span className="text-[10px] text-fg-3 font-semibold">
                       {personalMonthlyPrice < currentPrice(sub) ? `sua parte de ${formatCurrency(currentPrice(sub))}` : 'por mês'}
                     </span>
                     {sub.nextMonthlyPrice && sub.nextPriceFrom && sub.nextPriceFrom.slice(0, 7) > todayMonthKey && (
-                      <span className="text-[10px] text-[#11310C]/60 block">
+                      <span className="text-[10px] text-fg-3 block">
                         {formatCurrency(sub.nextMonthlyPrice)} a partir de {sub.nextPriceFrom.split('-').reverse().join('/')}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="space-y-2 border-t border-[#11310C]/8 pt-3">
+                <div className="space-y-2 border-t border-line pt-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-[#11310C]/60">Pagamento de {selectedMonth}</span>
-                    <span className={`text-[11px] font-medium ${paymentRecord.paidDate ? 'text-emerald-800' : 'text-[#11310C]/60'}`}>
+                    <span className="text-xs text-fg-3">Pagamento de {selectedMonth}</span>
+                    <span className={`text-[11px] font-medium ${paymentRecord.paidDate ? 'text-ok' : 'text-fg-3'}`}>
                       {paymentRecord.paidDate ? `Pago em ${paymentRecord.paidDate.split('-').reverse().join('/')}${paidFromLedger ? ' · lançado no extrato' : ''}` : 'Ainda não pago'}
                     </span>
                   </div>
@@ -432,7 +432,7 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                       aria-label={`Data do pagamento de ${sub.serviceName}`}
                       value={paidDateDrafts[paymentRecordKey] ?? paymentRecord.paidDate ?? ''}
                       onChange={(e) => setPaidDateDrafts((prev) => ({ ...prev, [paymentRecordKey]: e.target.value }))}
-                      className="min-w-0 flex-1 h-9 px-2.5 rounded-lg glass-field text-xs text-[#11310C]"
+                      className="min-w-0 flex-1 h-9 px-2.5 rounded-lg glass-field text-xs text-fg"
                     />
                     <button
                       type="button"
@@ -447,7 +447,7 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                           });
                         }
                       }}
-                      className={`shrink-0 h-9 px-3 rounded-lg text-[11px] font-semibold cursor-pointer disabled:opacity-50 ${paymentRecord.paidDate ? 'text-[#11310C]/60 hover:bg-[#11310C]/5' : 'border border-[#11310C]/15 text-[#11310C] hover:bg-[#11310C]/5'}`}
+                      className={`shrink-0 h-9 px-3 rounded-lg text-[11px] font-semibold cursor-pointer disabled:opacity-50 ${paymentRecord.paidDate ? 'text-fg-3 hover:bg-surface-2' : 'border border-line-strong text-fg hover:bg-surface-2'}`}
                     >
                       {paymentRecord.paidDate ? 'Desmarcar' : 'Marcar pago'}
                     </button>
@@ -455,7 +455,7 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onUpdateSubscriptionPayment?.(sub.serviceName, selectedMonth, { paidDate: paidDateDrafts[paymentRecordKey] })}
-                        className="shrink-0 h-9 px-3 rounded-lg border border-[#11310C]/15 text-[11px] font-semibold text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer"
+                        className="shrink-0 h-9 px-3 rounded-lg border border-line-strong text-[11px] font-semibold text-fg hover:bg-surface-2 cursor-pointer"
                       >
                         Salvar data
                       </button>
@@ -466,10 +466,10 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                   {sharedMonthlyAmount > 0 && (
                     <div className="pt-2 space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-[#11310C]/60">
+                        <span className="text-xs text-fg-3">
                           Ajuda das outras pessoas ({formatCurrency(sharedMonthlyAmount)})
                         </span>
-                        <span className={`text-[11px] font-medium ${paymentRecord.contributionReceived ? 'text-emerald-800' : 'text-[#11310C]/60'}`}>
+                        <span className={`text-[11px] font-medium ${paymentRecord.contributionReceived ? 'text-ok' : 'text-fg-3'}`}>
                           {paymentRecord.contributionReceived ? 'Recebida' : 'Pendente'}
                         </span>
                       </div>
@@ -479,7 +479,7 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                           aria-label={`Data em que recebeu a ajuda de ${sub.serviceName}`}
                           value={contributionDateDrafts[paymentRecordKey] ?? paymentRecord.contributionDate ?? ''}
                           onChange={(e) => setContributionDateDrafts((prev) => ({ ...prev, [paymentRecordKey]: e.target.value }))}
-                          className="min-w-0 flex-1 h-9 px-2.5 rounded-lg glass-field text-xs text-[#11310C]"
+                          className="min-w-0 flex-1 h-9 px-2.5 rounded-lg glass-field text-xs text-fg"
                         />
                         <button
                           type="button"
@@ -498,7 +498,7 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                               });
                             }
                           }}
-                          className="shrink-0 h-9 px-3 rounded-lg border border-[#11310C]/15 text-[11px] font-semibold text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer disabled:opacity-50"
+                          className="shrink-0 h-9 px-3 rounded-lg border border-line-strong text-[11px] font-semibold text-fg hover:bg-surface-2 cursor-pointer disabled:opacity-50"
                         >
                           {paymentRecord.contributionReceived ? 'Desmarcar' : 'Marcar recebida'}
                         </button>
@@ -506,7 +506,7 @@ export const CartoesAssinaturasView: React.FC<CartoesAssinaturasViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onUpdateSubscriptionPayment?.(sub.serviceName, selectedMonth, { contributionDate: contributionDateDrafts[paymentRecordKey] })}
-                            className="shrink-0 h-9 px-3 rounded-lg border border-[#11310C]/15 text-[11px] font-semibold text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer"
+                            className="shrink-0 h-9 px-3 rounded-lg border border-line-strong text-[11px] font-semibold text-fg hover:bg-surface-2 cursor-pointer"
                           >
                             Salvar data
                           </button>

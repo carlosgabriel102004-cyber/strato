@@ -98,11 +98,11 @@ const CustomBarTooltip = ({ active, payload, label, liveInvestmentsTotal = 0, in
     const totalConsolidadoComAportes = withAportesTotal + liveInvestmentsTotal;
 
     return (
-      <div className="liquid-glass-tooltip px-4 py-3.5 rounded-2xl text-[#FAFBF6] space-y-2 z-50 min-w-[280px]">
+      <div className="liquid-glass-tooltip px-4 py-3.5 rounded-2xl text-brand-fg space-y-2 z-50 min-w-[280px]">
         {/* Header line with Month and Year Badge */}
         <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-2">
-          <p className="text-xs font-black text-[#C4C240] uppercase tracking-wider">{monthName}</p>
-          <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-[#C4C240]/20 text-[#C4C240] border border-[#C4C240]/30">
+          <p className="text-xs font-black text-accent uppercase tracking-wider">{monthName}</p>
+          <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-accent/20 text-accent border border-accent/30">
             {yearStr}
           </span>
         </div>
@@ -111,14 +111,14 @@ const CustomBarTooltip = ({ active, payload, label, liveInvestmentsTotal = 0, in
           {/* 1. Dinheiro Total */}
           <div className="flex items-center justify-between gap-3">
             <span className="text-white/80">Dinheiro Total :</span>
-            <span className="text-[#C4C240] font-black">{formatCurrency(baseTotal)}</span>
+            <span className="text-accent font-black">{formatCurrency(baseTotal)}</span>
           </div>
 
           {/* Diferença para o mês anterior */}
           {typeof data.diff === 'number' && (
             <div className="flex items-center justify-between gap-3">
               <span className="text-white/80">Diferença do mês anterior :</span>
-              <span className={`font-black ${data.diff >= 0 ? 'text-emerald-300' : 'text-[#FF8A73]'}`}>
+              <span className={`font-black ${data.diff >= 0 ? 'text-emerald-300' : 'text-danger'}`}>
                 {data.diff >= 0 ? '+' : '−'}{formatCurrency(Math.abs(data.diff))}
                 {data.growth ? ` (${data.growth > 0 ? '+' : ''}${String(data.growth).replace('.', ',')}%)` : ''}
               </span>
@@ -137,7 +137,7 @@ const CustomBarTooltip = ({ active, payload, label, liveInvestmentsTotal = 0, in
           {/* 3 & 4. Aportes & Consolidado com Aportes - Shown when includeAportes switch is active */}
           {includeAportes && (
             <>
-              <div className="pt-1.5 border-t border-white/10 flex items-center justify-between gap-3 text-[#C4C240]">
+              <div className="pt-1.5 border-t border-white/10 flex items-center justify-between gap-3 text-accent">
                 <span className="font-bold">Com Aportes (+ Metas) :</span>
                 <span className="font-black">{formatCurrency(withAportesTotal)}</span>
               </div>
@@ -474,10 +474,10 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
       {/* Header Banner */}
       <div className="relative z-20 flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#11310C] tracking-tight">
-            Total do <span className="italic font-medium text-[#11310C]/70">Dinheiro</span> do Mês
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-fg tracking-tight">
+            Total do <span className="italic font-medium text-fg-2">Dinheiro</span> do Mês
           </h1>
-          <p className="text-xs text-[#11310C]/70 mt-1">
+          <p className="text-xs text-fg-2 mt-1">
             Sua planilha de caixa central consolida o patrimônio total, saldos de contas e previsão de rendimentos.
           </p>
         </div>
@@ -485,13 +485,13 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
         {/* Controls: Projeção Mode Toggle & Month Dropdown */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Toggle Switch: Rendimento vs Com Aporte */}
-          <div className="flex items-center p-1 rounded-2xl bg-[#11310C] text-[#FAFBF6] border border-[#11310C]/20 shadow-xs">
+          <div className="flex items-center p-1 rounded-2xl bg-brand text-brand-fg border border-line-strong shadow-xs">
             <button
               type="button"
               onClick={() => setIncludeAportes(false)}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
                 !includeAportes
-                  ? 'bg-[#C4C240] text-[#11310C] shadow-xs'
+                  ? 'bg-accent text-on-accent shadow-xs'
                   : 'text-white/70 hover:text-white'
               }`}
               title="Apenas projeção de rendimento dos juros CDI"
@@ -504,7 +504,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
               onClick={() => setIncludeAportes(true)}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 cursor-pointer ${
                 includeAportes
-                  ? 'bg-[#C4C240] text-[#11310C] shadow-xs'
+                  ? 'bg-accent text-on-accent shadow-xs'
                   : 'text-white/70 hover:text-white'
               }`}
               title="Incluir depósitos/aportes mensais recorrentes das metas"
@@ -519,7 +519,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
             value={selectedMonth}
             onChange={onSelectMonth}
             options={monthsList}
-            icon={<Calendar className="w-4 h-4 text-[#C4C240]" />}
+            icon={<Calendar className="w-4 h-4 text-accent" />}
             labelPrefix="Mês do Resumo:"
             alignRight
           />
@@ -527,42 +527,42 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
       </div>
 
       {/* Main Metric Spotlight Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 rounded-2xl border border-[#11310C]/10 bg-white/55 overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-[#11310C]/10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 rounded-2xl border border-line bg-surface overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-line">
         {/* Card 1: Saldo Total das Contas */}
         <div className="p-6 flex flex-col justify-between space-y-4">
           <div>
-            <span className="text-xs font-bold text-[#11310C]/60 uppercase tracking-wider block mb-1">
+            <span className="text-xs font-bold text-fg-3 uppercase tracking-wider block mb-1">
               Saldo das Contas Bancárias
             </span>
-            <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-[#11310C]">
+            <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-fg">
               {formatCurrency(bankAccountsBalance)}
             </div>
-            <p className="text-xs text-[#11310C]/70 mt-1 font-medium">
+            <p className="text-xs text-fg-2 mt-1 font-medium">
               Soma total dos saldos nas contas bancárias ({selectedMonth})
             </p>
           </div>
-          <div className="p-3 rounded-2xl bg-[#11310C]/5 border border-[#11310C]/10 flex items-center justify-between text-xs font-bold">
-            <span className="text-[#11310C]">Status de Caixa:</span>
-            <span className="text-emerald-800 font-extrabold">Positivo</span>
+          <div className="p-3 rounded-2xl bg-surface-2 border border-line flex items-center justify-between text-xs font-bold">
+            <span className="text-fg">Status de Caixa:</span>
+            <span className="text-ok font-extrabold">Positivo</span>
           </div>
         </div>
 
         {/* Card 2: Valor Total de Investimentos */}
         <div className="p-6 flex flex-col justify-between space-y-4">
           <div>
-            <span className="text-xs font-bold text-[#11310C]/60 uppercase tracking-wider block mb-1">
+            <span className="text-xs font-bold text-fg-3 uppercase tracking-wider block mb-1">
               Soma dos Investimentos
             </span>
-            <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-[#11310C]">
+            <div className="font-serif text-3xl sm:text-[32px] font-semibold tracking-tight text-fg">
               {formatCurrency(liveInvestmentsTotal)}
             </div>
-            <p className="text-xs text-[#11310C]/70 mt-1 font-medium">
+            <p className="text-xs text-fg-2 mt-1 font-medium">
               Calculado em tempo real somando cada ativo da carteira
             </p>
           </div>
-          <div className="w-full bg-[#11310C]/10 h-2 rounded-full overflow-hidden">
+          <div className="w-full bg-surface-3 h-2 rounded-full overflow-hidden">
             <div
-              className="bg-[#C4C240] h-full rounded-full"
+              className="bg-accent h-full rounded-full"
               style={{
                 width: `${Math.min(
                   100,
@@ -574,13 +574,13 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
         </div>
 
         {/* Card 3: Total do Dinheiro Consolidado */}
-        <div className="bg-[#11310C] p-6 text-[#FAFBF6] space-y-3 relative overflow-hidden flex flex-col justify-between">
+        <div className="bg-brand p-6 text-brand-fg space-y-3 relative overflow-hidden flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#C4C240]">
+              <span className="text-xs font-extrabold uppercase tracking-widest text-accent">
                 Dinheiro Total Consolidado
               </span>
-              <Sparkles className="w-5 h-5 text-[#C4C240]" />
+              <Sparkles className="w-5 h-5 text-accent" />
             </div>
             <div className="text-3xl sm:font-serif text-3xl sm:text-[34px] font-semibold tracking-tight text-white mt-2">
               {formatCurrency(consolidatedTotalMoney)}
@@ -590,65 +590,65 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
             <span
               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
                 currentMonthData.monthlyGrowthPercent >= 0
-                  ? 'bg-[#C4C240] text-[#11310C]'
-                  : 'bg-[#E13513] text-white'
+                  ? 'bg-accent text-on-accent'
+                  : 'bg-danger-solid text-white'
               }`}
             >
               {currentMonthData.monthlyGrowthPercent >= 0 ? '+' : ''}
               {currentMonthData.monthlyGrowthPercent}%
             </span>
-            <span className="text-xs text-[#FAFBF6]/70">Contas + Investimentos ({selectedMonth})</span>
+            <span className="text-xs text-brand-fg/70">Contas + Investimentos ({selectedMonth})</span>
           </div>
         </div>
       </div>
 
       {/* Monthly Total Money Growth Chart */}
       <div className="glass-card rounded-3xl p-6 border border-white/90 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-[#11310C]/10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-line">
           <div>
-            <h3 className="text-lg font-extrabold text-[#11310C]">
-              Gráfico Mensal do <span className="font-serif italic font-bold text-xl text-[#C4C240]">Dinheiro Total</span> (Histórico & Previsão)
+            <h3 className="text-lg font-extrabold text-fg">
+              Gráfico Mensal do <span className="font-serif italic font-bold text-xl text-accent">Dinheiro Total</span> (Histórico & Previsão)
             </h3>
-            <p className="text-xs text-[#11310C]/60">
+            <p className="text-xs text-fg-3">
               Acompanhe a evolução do seu dinheiro total com os valores reais da planilha e as projeções de rendimento CDI
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-[#11310C]">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-fg">
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-md bg-[#11310C]" /> Lançamento Real
+              <span className="w-3 h-3 rounded-md bg-brand" /> Lançamento Real
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-md bg-[#E13513]" /> Mês em Queda
+              <span className="w-3 h-3 rounded-md bg-danger-solid" /> Mês em Queda
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-md bg-[#C4C240]" /> Previsão CDI
+              <span className="w-3 h-3 rounded-md bg-accent" /> Previsão CDI
             </span>
           </div>
         </div>
 
         {/* Dynamic Mode Explanatory Indicator above Chart */}
         {includeAportes ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[#C4C240]/20 border border-[#C4C240]/50 text-xs text-[#11310C]">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-accent/20 border border-accent/50 text-xs text-fg">
             <div className="flex items-center gap-2">
-              <span className="p-1 rounded-xl bg-[#11310C] text-[#C4C240]">
+              <span className="p-1 rounded-xl bg-brand text-accent">
                 <Sparkles className="w-3.5 h-3.5" />
               </span>
               <p className="font-extrabold text-xs">
                 Gráfico refletindo Modo Com Aporte: Rendimento CDI + Depósitos de Metas (+{formatCurrency(activeTotalAporteMonthly)}/mês)
               </p>
             </div>
-            <span className="text-xs font-black text-[#11310C]">
+            <span className="text-xs font-black text-fg">
               Patrimônio Final em Dez/Proj: {formatCurrency(finalProjectedTotal)}
             </span>
           </div>
         ) : (
-          <div className="flex items-center gap-2 p-2.5 rounded-2xl bg-[#11310C]/5 border border-[#11310C]/10 text-xs text-[#11310C]">
-            <span className="inline-flex items-center gap-1 font-extrabold px-2 py-0.5 rounded-lg bg-[#11310C] text-[#C4C240] text-[10px]">
+          <div className="flex items-center gap-2 p-2.5 rounded-2xl bg-surface-2 border border-line text-xs text-fg">
+            <span className="inline-flex items-center gap-1 font-extrabold px-2 py-0.5 rounded-lg bg-brand text-accent text-[10px]">
               <TrendingUp className="w-3 h-3" />
               Apenas Rendimento
             </span>
-            <span className="text-[11px] text-[#11310C]/80 font-medium">
+            <span className="text-[11px] text-fg-2 font-medium">
               Gráfico aplicando simulação de juros compostos CDI sobre saldos atuais das contas.
             </span>
           </div>
@@ -657,15 +657,15 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
         <div className="h-80 w-full pt-2">
           <ResponsiveContainer width="100%" height="100%" debounce={100}>
             <BarChart data={monthlyTotalsChart} margin={{ top: 24, right: 10, left: -10, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#11310C" strokeOpacity={0.08} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-ink)" strokeOpacity={0.08} />
               <XAxis
                 dataKey="monthKey"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 11, fill: '#11310C', fontWeight: 600 }}
+                tick={{ fontSize: 11, fill: 'var(--chart-ink)', fontWeight: 600 }}
                 tickFormatter={(v: string) => String(v).split(' ')[0]}
               />
-              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#11310C' }} tickFormatter={(v) => `R$${v/1000}k`} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--chart-ink)' }} tickFormatter={(v) => `R$${v/1000}k`} />
               <Tooltip content={<CustomBarTooltip liveInvestmentsTotal={liveInvestmentsTotal} includeAportes={includeAportes} />} />
               <Bar
                 dataKey="totalMoney"
@@ -677,7 +677,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                 {monthlyTotalsChart.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
-                    fill={entry.isProjected ? '#C4C240' : entry.isPositive ? '#11310C' : '#E13513'}
+                    fill={entry.isProjected ? 'var(--accent)' : entry.isPositive ? 'var(--chart-ink)' : 'var(--danger-solid)'}
                   />
                 ))}
                 <LabelList
@@ -692,7 +692,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                       ? `${(abs / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`
                       : abs.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
                     return (
-                      <text x={x + width / 2} y={y - 6} textAnchor="middle" fontSize={10} fontWeight={700} fill={value >= 0 ? '#11310C' : '#E13513'}>
+                      <text x={x + width / 2} y={y - 6} textAnchor="middle" fontSize={10} fontWeight={700} fill={value >= 0 ? 'var(--chart-ink)' : 'var(--danger-solid)'}>
                         {value >= 0 ? '+' : '−'}{text}
                       </text>
                     );
@@ -706,12 +706,12 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
 
       {/* Comprehensive Accounts & Yield Prediction Table */}
       <div className="glass-card rounded-3xl p-6 border border-white/90 space-y-4 overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#11310C]/10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-line">
           <div>
-            <h3 className="text-lg font-extrabold text-[#11310C]">
-              Tabela de <span className="font-serif italic font-bold text-xl text-[#C4C240]">Contas & Previsão</span> de Rendimentos
+            <h3 className="text-lg font-extrabold text-fg">
+              Tabela de <span className="font-serif italic font-bold text-xl text-accent">Contas & Previsão</span> de Rendimentos
             </h3>
-            <p className="text-xs text-[#11310C]/60">
+            <p className="text-xs text-fg-3">
               Saldos reais das contas bancárias e simulação de crescimento em tempo real com acúmulo de juros compostos.
             </p>
           </div>
@@ -719,49 +719,49 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
 
         {/* Banner Explaining Current Projection Mode */}
         {includeAportes ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#C4C240]/20 border border-[#C4C240]/50 text-xs text-[#11310C] animate-in fade-in">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-accent/20 border border-accent/50 text-xs text-fg animate-in fade-in">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-xl bg-[#11310C] text-[#C4C240]">
+              <span className="p-1.5 rounded-xl bg-brand text-accent">
                 <Sparkles className="w-4 h-4" />
               </span>
               <div>
                 <p className="font-extrabold text-xs">
                   Modo Com Aporte Ativo: Rendimento CDI + Depósitos de Metas
                 </p>
-                <p className="text-[11px] text-[#11310C]/80 font-medium">
+                <p className="text-[11px] text-fg-2 font-medium">
                   Injetando <strong>+{formatCurrency(activeTotalAporteMonthly)}/mês</strong> em aportes recorrentes de {goals.length} metas diretamente nas projeções.
                 </p>
               </div>
             </div>
             <div className="text-right">
-              <span className="text-[10px] uppercase font-bold text-[#11310C]/60 block">Patrimônio Projetado no Final</span>
-              <span className="text-sm font-black text-[#11310C]">{formatCurrency(finalProjectedTotal)}</span>
+              <span className="text-[10px] uppercase font-bold text-fg-3 block">Patrimônio Projetado no Final</span>
+              <span className="text-sm font-black text-fg">{formatCurrency(finalProjectedTotal)}</span>
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-[#11310C]/5 border border-[#11310C]/10 text-xs text-[#11310C]">
-            <span className="inline-flex items-center gap-1 font-extrabold px-2.5 py-1 rounded-xl bg-[#11310C] text-[#C4C240] text-[11px] shadow-xs">
+          <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-surface-2 border border-line text-xs text-fg">
+            <span className="inline-flex items-center gap-1 font-extrabold px-2.5 py-1 rounded-xl bg-brand text-accent text-[11px] shadow-xs">
               <TrendingUp className="w-3.5 h-3.5" />
               Juros Compostos Ativos
             </span>
-            <span className="font-semibold text-[#11310C]/80 text-[11px]">
+            <span className="font-semibold text-fg-2 text-[11px]">
               As previsões aplicam acúmulo exponencial mês a mês: <strong>M(t) = M(t-1) × (1 + R)</strong> com base na rentabilidade individual (+102% CDI, +120% CDI, +121% CDI).
             </span>
           </div>
         )}
 
         {onSaveBalances && balanceAccounts.length > 0 && (
-          <p className="text-xs text-[#11310C]/55">
-            Último saldo lançado: <strong className="text-[#11310C]">{lastRealRow ? `${lastRealRow.monthLabel} (${lastRealRow.date})` : '—'}</strong>
-            <span className="text-[#11310C]/40"> · lance o próximo mês e gerencie as contas pelo botão “+ Novo Lançamento”</span>
+          <p className="text-xs text-fg-3">
+            Último saldo lançado: <strong className="text-fg">{lastRealRow ? `${lastRealRow.monthLabel} (${lastRealRow.date})` : '—'}</strong>
+            <span className="text-fg-4"> · lance o próximo mês e gerencie as contas pelo botão “+ Novo Lançamento”</span>
           </p>
         )}
 
-        <div className="overflow-x-auto rounded-2xl border border-[#11310C]/10 bg-white/80">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
           <table className="w-full text-left text-xs border-collapse min-w-[900px]">
             <thead>
-              <tr className="bg-[#11310C] text-[#FAFBF6] font-bold">
-                <th className="p-3 sticky left-0 bg-[#11310C] z-10 border-b border-white/10 text-center">Mês</th>
+              <tr className="bg-brand text-brand-fg font-bold">
+                <th className="p-3 sticky left-0 bg-brand z-10 border-b border-white/10 text-center">Mês</th>
                 <th className="p-3 border-b border-white/10 text-center">Tipo</th>
                 {accountCols.map((col) => (
                   <th key={col.name} className="p-2 border-b border-white/10 text-center">
@@ -787,7 +787,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                                   {isPiggy ? '🐷' : isInv ? '📈' : suffix}
                                 </span>
                               </div>
-                              <span className={`text-[10px] font-extrabold mt-1 whitespace-nowrap ${ratePct > 0 ? 'text-[#C4C240]' : isVariable ? 'text-sky-300' : 'text-white/60'}`}>
+                              <span className={`text-[10px] font-extrabold mt-1 whitespace-nowrap ${ratePct > 0 ? 'text-accent' : isVariable ? 'text-sky-300' : 'text-white/60'}`}>
                                 {subText}
                               </span>
                             </div>
@@ -807,7 +807,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                                   {isPiggy ? '🐷 PJ' : suffix}
                                 </span>
                               </div>
-                              <span className={`text-[10px] font-extrabold mt-1 whitespace-nowrap ${ratePct > 0 ? 'text-[#C4C240]' : 'text-white/60'}`}>
+                              <span className={`text-[10px] font-extrabold mt-1 whitespace-nowrap ${ratePct > 0 ? 'text-accent' : 'text-white/60'}`}>
                                 {subText}
                               </span>
                             </div>
@@ -825,7 +825,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                                   {isPiggy ? '🐷' : ''}
                                 </span>
                               </div>
-                              <span className={`text-[10px] font-extrabold mt-1 whitespace-nowrap ${ratePct > 0 ? 'text-[#C4C240]' : 'text-white/60'}`}>
+                              <span className={`text-[10px] font-extrabold mt-1 whitespace-nowrap ${ratePct > 0 ? 'text-accent' : 'text-white/60'}`}>
                                 {subText}
                               </span>
                             </div>
@@ -848,10 +848,10 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
 
                         return (
                           <div className="flex flex-col items-center justify-center p-0.5">
-                            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#11310C] text-[#C4C240] font-black text-xs shadow-xs">
+                            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-brand text-accent font-black text-xs shadow-xs">
                               {col.name.split(' ')[0]}
                             </div>
-                            <span className={`text-[10px] font-extrabold mt-1 whitespace-nowrap ${ratePct > 0 ? 'text-[#C4C240]' : 'text-white/60'}`}>
+                            <span className={`text-[10px] font-extrabold mt-1 whitespace-nowrap ${ratePct > 0 ? 'text-accent' : 'text-white/60'}`}>
                               {subText}
                             </span>
                           </div>
@@ -860,12 +860,12 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                     </div>
                   </th>
                 ))}
-                <th className="p-3 border-b border-white/10 text-right font-black text-[#C4C240] whitespace-nowrap">
+                <th className="p-3 border-b border-white/10 text-right font-black text-accent whitespace-nowrap">
                   Total Geral
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#11310C]/10 font-medium text-[#11310C]">
+            <tbody className="divide-y divide-line font-medium text-fg">
               {effectiveTableRows.map((row) => {
                 const isSelected = row.monthLabel === selectedMonth;
 
@@ -875,16 +875,16 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                     onClick={() => onSelectMonth(row.monthLabel)}
                     className={`cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-[#C4C240]/25 font-bold'
+                        ? 'bg-accent/25 font-bold'
                         : row.isProjected
-                        ? 'bg-amber-50/40 hover:bg-amber-100/40'
-                        : 'hover:bg-[#11310C]/5'
+                        ? 'bg-warn-soft/40 hover:bg-warn-soft/40'
+                        : 'hover:bg-surface-2'
                     }`}
                   >
-                    <td className="p-3 font-extrabold sticky left-0 bg-white/95 shadow-xs whitespace-nowrap">
+                    <td className="p-3 font-extrabold sticky left-0 bg-surface shadow-xs whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         {row.monthLabel}
-                        {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-[#11310C]" />}
+                        {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-brand" />}
                         {onSaveBalances && !row.isProjected && balanceAccounts.length > 0 && (
                           <button
                             title="Editar saldos deste mês"
@@ -894,7 +894,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                               balanceAccounts.forEach((a) => { initial[a.id] = moneyText(row.balances?.[a.name]); });
                               setBalanceForm({ title: `Editar saldos de ${row.monthLabel}`, initial, previousDate: brToIso(row.date), accounts: balanceAccounts });
                             }}
-                            className="ml-1 p-1 rounded-md text-[#11310C]/40 hover:text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer"
+                            className="ml-1 p-1 rounded-md text-fg-4 hover:text-fg hover:bg-surface-2 cursor-pointer"
                           >
                             <Pencil className="w-3 h-3" />
                           </button>
@@ -904,11 +904,11 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
 
                     <td className="p-3 text-center whitespace-nowrap">
                       {row.isProjected ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-warn-soft text-warn border border-amber-300">
                           Previsão CDI
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-ok-soft text-ok border border-ok-line">
                           Real / Planilha
                         </span>
                       )}
@@ -923,7 +923,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                       );
                     })}
 
-                    <td className="p-3 text-right font-black text-[#11310C] whitespace-nowrap bg-[#11310C]/5">
+                    <td className="p-3 text-right font-black text-fg whitespace-nowrap bg-surface-2">
                       {formatCurrency(row.total)}
                     </td>
                   </tr>
@@ -937,29 +937,29 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
       {accountsOpen && (
         <div className="fixed inset-0 z-[65] flex items-center justify-center p-4 glass-overlay" onClick={() => setAccountsOpen(false)}>
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg glass-panel rounded-2xl">
-            <div className="flex items-start justify-between px-6 pt-5 pb-4 border-b border-[#11310C]/8">
+            <div className="flex items-start justify-between px-6 pt-5 pb-4 border-b border-line">
               <div>
-                <h3 className="font-serif text-xl font-semibold text-[#11310C]">Contas e caixinhas</h3>
-                <p className="text-xs text-[#11310C]/55 mt-0.5">O % do CDI é usado nas previsões de rendimento.</p>
+                <h3 className="font-serif text-xl font-semibold text-fg">Contas e caixinhas</h3>
+                <p className="text-xs text-fg-3 mt-0.5">O % do CDI é usado nas previsões de rendimento.</p>
               </div>
-              <button onClick={() => setAccountsOpen(false)} className="p-1.5 rounded-lg hover:bg-[#11310C]/5 cursor-pointer" aria-label="Fechar">
-                <CloseIcon className="w-4 h-4 text-[#11310C]/60" />
+              <button onClick={() => setAccountsOpen(false)} className="p-1.5 rounded-lg hover:bg-surface-2 cursor-pointer" aria-label="Fechar">
+                <CloseIcon className="w-4 h-4 text-fg-3" />
               </button>
             </div>
-            <div className="max-h-[60vh] overflow-y-auto px-6 py-2 divide-y divide-[#11310C]/8">
+            <div className="max-h-[60vh] overflow-y-auto px-6 py-2 divide-y divide-line">
               {balanceAccounts.map((a) => {
                 const { base, rate } = splitAccountName(a.name);
                 return (
                   <div key={a.id} className={`flex items-center gap-3 py-3 ${a.archived ? 'opacity-50' : ''}`}>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-medium text-[#11310C] truncate">{base}</p>
-                      <p className="text-[11px] text-[#11310C]/55">{rate === 'variável' ? 'Rendimento variável' : `${rate}% do CDI`}{a.archived ? ' · arquivada' : ''}</p>
+                      <p className="text-[13px] font-medium text-fg truncate">{base}</p>
+                      <p className="text-[11px] text-fg-3">{rate === 'variável' ? 'Rendimento variável' : `${rate}% do CDI`}{a.archived ? ' · arquivada' : ''}</p>
                     </div>
-                    <button title="Editar conta" onClick={() => openAccountForm(a)} className="p-2 rounded-lg text-[#11310C]/50 hover:text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer"><Pencil className="w-3.5 h-3.5" /></button>
+                    <button title="Editar conta" onClick={() => openAccountForm(a)} className="p-2 rounded-lg text-fg-3 hover:text-fg hover:bg-surface-2 cursor-pointer"><Pencil className="w-3.5 h-3.5" /></button>
                     <button
                       title={a.archived ? 'Reativar' : 'Arquivar (some dos próximos lançamentos, mantém o histórico)'}
                       onClick={async () => { try { setAccountError(null); await onUpdateAccount!(a.id, { archived: !a.archived }); } catch (e: any) { setAccountError(e.message); } }}
-                      className="p-2 rounded-lg text-[#11310C]/50 hover:text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer"
+                      className="p-2 rounded-lg text-fg-3 hover:text-fg hover:bg-surface-2 cursor-pointer"
                     >
                       {a.archived ? <ArchiveRestore className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
                     </button>
@@ -969,7 +969,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                         if (!window.confirm(`Excluir "${base}" de vez? Todo o histórico de saldos dela será apagado. Para só esconder dos próximos meses, use Arquivar.`)) return;
                         try { setAccountError(null); await onDeleteAccount!(a.id); } catch (e: any) { setAccountError(e.message); }
                       }}
-                      className="p-2 rounded-lg text-[#11310C]/50 hover:text-[#E13513] hover:bg-[#E13513]/5 cursor-pointer"
+                      className="p-2 rounded-lg text-fg-3 hover:text-danger hover:bg-danger-solid/5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -977,12 +977,12 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                 );
               })}
             </div>
-            {accountError && <p className="px-6 pb-2 text-xs font-medium text-[#E13513]">{accountError}</p>}
-            <div className="flex justify-between items-center px-6 py-4 border-t border-[#11310C]/8">
-              <button onClick={() => setAccountForm({ base: '', rate: '100' })} className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#11310C] text-[#FAFBF6] text-xs font-semibold cursor-pointer">
+            {accountError && <p className="px-6 pb-2 text-xs font-medium text-danger">{accountError}</p>}
+            <div className="flex justify-between items-center px-6 py-4 border-t border-line">
+              <button onClick={() => setAccountForm({ base: '', rate: '100' })} className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-brand text-brand-fg text-xs font-semibold cursor-pointer">
                 <Plus className="w-3.5 h-3.5" /> Nova caixinha
               </button>
-              <button onClick={() => setAccountsOpen(false)} className="h-9 px-4 rounded-lg text-[13px] font-medium text-[#11310C]/70 hover:bg-[#11310C]/5 cursor-pointer">Fechar</button>
+              <button onClick={() => setAccountsOpen(false)} className="h-9 px-4 rounded-lg text-[13px] font-medium text-fg-2 hover:bg-surface-2 cursor-pointer">Fechar</button>
             </div>
           </div>
         </div>

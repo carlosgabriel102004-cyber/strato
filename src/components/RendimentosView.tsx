@@ -19,12 +19,12 @@ interface Props {
 // para o PicPay (PJ e PF), e um roxo e um azul feitos no mesmo tom para Nubank e Mercado Pago.
 interface Series { key: string; color: string }
 const SERIES: Series[] = [
-  { key: 'Nubank', color: '#A377CF' },
-  { key: 'PicPay PJ', color: '#11310C' },
-  { key: 'PicPay PF', color: '#C4C240' },
-  { key: 'PicPay', color: '#11310C' },
-  { key: 'Mercado Pago', color: '#54A6C9' },
-  { key: 'Outros', color: '#E13513' },
+  { key: 'Nubank', color: 'var(--chart-purple)' },
+  { key: 'PicPay PJ', color: 'var(--chart-ink)' },
+  { key: 'PicPay PF', color: 'var(--accent)' },
+  { key: 'PicPay', color: 'var(--chart-ink)' },
+  { key: 'Mercado Pago', color: 'var(--chart-blue)' },
+  { key: 'Outros', color: 'var(--danger-solid)' },
 ];
 const seriesOf = (name: string, bank: Bank): Series => {
   const n = name.toLowerCase();
@@ -47,10 +47,10 @@ const ChartTip = ({ active, payload, label, mode }: any) => {
   const total = items.reduce((s: number, p: any) => s + Number(p.value), 0);
   const projected = payload[0]?.payload?.projected;
   return (
-    <div className="liquid-glass-tooltip p-3 rounded-2xl text-[#FAFBF6] min-w-[200px] space-y-1">
+    <div className="liquid-glass-tooltip p-3 rounded-2xl text-brand-fg min-w-[200px] space-y-1">
       <div className="flex justify-between gap-3 border-b border-white/15 pb-1.5">
-        <span className="text-xs font-black text-[#C4C240] uppercase tracking-wider">{payload[0]?.payload?.title || label}</span>
-        {projected && <span className="text-[10px] font-bold px-1.5 rounded bg-[#C4C240]/20 text-[#C4C240]">previsto</span>}
+        <span className="text-xs font-black text-accent uppercase tracking-wider">{payload[0]?.payload?.title || label}</span>
+        {projected && <span className="text-[10px] font-bold px-1.5 rounded bg-accent/20 text-accent">previsto</span>}
       </div>
       {items.map((p: any) => (
         <div key={p.dataKey} className="flex justify-between gap-3 text-xs">
@@ -60,7 +60,7 @@ const ChartTip = ({ active, payload, label, mode }: any) => {
       ))}
       <div className="flex justify-between gap-3 text-xs pt-1 border-t border-white/10">
         <span className="text-white/80">Total {mode === 'liquido' ? 'se sacar' : mode === 'bruto' ? 'bruto' : 'na conta'}</span>
-        <span className="font-extrabold text-[#C4C240]">{formatCurrency(total)}</span>
+        <span className="font-extrabold text-accent">{formatCurrency(total)}</span>
       </div>
     </div>
   );
@@ -166,15 +166,15 @@ export const RendimentosView: React.FC<Props> = ({ balanceAccounts, rows, onUpda
   const last = cdi?.daily[cdi.daily.length - 1];
 
   const kpi = (label: string, value: string, sub?: React.ReactNode, accent = false) => (
-    <div className={`p-5 ${accent ? 'bg-[#11310C] text-[#FAFBF6]' : ''}`}>
-      <div className={`text-[11px] font-medium uppercase tracking-[0.12em] ${accent ? 'text-[#C4C240]' : 'text-[#11310C]/70'}`}>{label}</div>
-      <div className={`font-serif text-3xl sm:text-[34px] font-semibold tracking-tight mt-3 ${accent ? 'text-white' : 'text-[#11310C]'}`}>{value}</div>
-      {sub && <div className={`text-[11px] font-medium mt-2 ${accent ? 'text-[#FAFBF6]/80' : 'text-[#11310C]/70'}`}>{sub}</div>}
+    <div className={`p-5 ${accent ? 'bg-brand text-brand-fg' : ''}`}>
+      <div className={`text-[11px] font-medium uppercase tracking-[0.12em] ${accent ? 'text-accent' : 'text-fg-2'}`}>{label}</div>
+      <div className={`font-serif text-3xl sm:text-[34px] font-semibold tracking-tight mt-3 ${accent ? 'text-white' : 'text-fg'}`}>{value}</div>
+      {sub && <div className={`text-[11px] font-medium mt-2 ${accent ? 'text-brand-fg/80' : 'text-fg-2'}`}>{sub}</div>}
     </div>
   );
 
   const legend = (
-    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#11310C]">
+    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-fg">
       {seriesPresent.map((sr) => (
         <span key={sr.key} className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: sr.color }} />{sr.key}</span>
       ))}
@@ -185,51 +185,51 @@ export const RendimentosView: React.FC<Props> = ({ balanceAccounts, rows, onUpda
     <div className="w-full max-w-7xl mx-auto px-4 lg:px-8 space-y-6 pb-12">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#11310C] tracking-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-fg tracking-tight">
             Rendimento <span className="italic">CDI</span>
           </h1>
-          <p className="text-sm text-[#11310C]/70 mt-1">
+          <p className="text-sm text-fg-2 mt-1">
             {last
               ? <>CDI de {num(cdi!.annual)}% ao ano · {num(last.rate, 4)}% por dia útil · Banco Central, {isoToBr(last.date)}</>
               : error ? `Não foi possível ler o CDI do Banco Central (${error}).` : 'Buscando o CDI do Banco Central…'}
           </p>
         </div>
-        <div className="inline-flex p-1 rounded-lg bg-[#11310C]/6 self-start md:self-auto" role="group" aria-label="Valores">
+        <div className="inline-flex p-1 rounded-lg bg-surface-2 self-start md:self-auto" role="group" aria-label="Valores">
           {([['conta', 'Como cai na conta'], ['bruto', 'Bruto'], ['liquido', 'Tudo sem IR']] as const).map(([id, label]) => (
             <button key={id} type="button" onClick={() => setMode(id)} aria-pressed={mode === id}
-              className={`h-8 px-3 rounded-md text-[12.5px] font-medium cursor-pointer transition-colors ${mode === id ? 'bg-white text-[#11310C] shadow-sm' : 'text-[#11310C]/70 hover:text-[#11310C]'}`}>
+              className={`h-8 px-3 rounded-md text-[12.5px] font-medium cursor-pointer transition-colors ${mode === id ? 'bg-surface text-fg shadow-sm' : 'text-fg-2 hover:text-fg'}`}>
               {label}
             </button>
           ))}
         </div>
       </div>
 
-      {!lastRow && <p className="text-sm text-[#11310C]/70">Lance os saldos das contas no Resumo para ver os rendimentos.</p>}
+      {!lastRow && <p className="text-sm text-fg-2">Lance os saldos das contas no Resumo para ver os rendimentos.</p>}
 
       {now.length > 0 && (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-2xl border border-[#11310C]/10 bg-white/55 overflow-hidden divide-y sm:divide-y-0 lg:divide-x divide-[#11310C]/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-2xl border border-line bg-surface overflow-hidden divide-y sm:divide-y-0 lg:divide-x divide-line">
             {kpi('Montante nas caixinhas', formatCurrency(total.montante), `estimado desde o lançamento de ${isoToBr(brToIsoDate(lastRow!.date))}`)}
             {kpi('Por dia útil', formatCurrency(total.daily), `${monthBusinessDays} dias úteis em ${monthName} · fim de semana e feriado não rendem`)}
             {kpi(`Previsto em ${monthName}`, formatCurrency(total.month), `${formatCurrency(total.toDate)} já renderam`, true)}
             {kpi('Rende por mês', `${num(total.montante ? (total.month / total.montante) * 100 : 0)}%`, `${formatCurrency(total.montante ? (total.month / total.montante) * 1000 : 0)} a cada R$ 1.000`)}
           </div>
 
-          <section className="rounded-2xl border border-[#11310C]/10 bg-white/55 p-5 space-y-4">
+          <section className="rounded-2xl border border-line bg-surface p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <h3 className="text-lg font-extrabold text-[#11310C]">Dia a dia em <span className="font-serif italic font-bold text-xl">{monthName}</span></h3>
-                <p className="text-xs text-[#11310C]/70">Quanto cada dia útil rendeu, por banco. As barras claras são a previsão dos dias que faltam.</p>
+                <h3 className="text-lg font-extrabold text-fg">Dia a dia em <span className="font-serif italic font-bold text-xl">{monthName}</span></h3>
+                <p className="text-xs text-fg-2">Quanto cada dia útil rendeu, por banco. As barras claras são a previsão dos dias que faltam.</p>
               </div>
               {legend}
             </div>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%" debounce={100}>
                 <BarChart data={dailyData} margin={{ top: 8, right: 4, left: -12, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#11310C" strokeOpacity={0.08} />
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#11310C' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#11310C' }} tickFormatter={(v) => `R$${num(v, 0)}`} />
-                  <Tooltip content={<ChartTip mode={mode} />} cursor={{ fill: '#11310C', fillOpacity: 0.05 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-ink)" strokeOpacity={0.08} />
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--chart-ink)' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--chart-ink)' }} tickFormatter={(v) => `R$${num(v, 0)}`} />
+                  <Tooltip content={<ChartTip mode={mode} />} cursor={{ fill: 'var(--chart-ink)', fillOpacity: 0.05 }} />
                   {seriesPresent.map((sr, i) => (
                     <Bar key={sr.key} dataKey={sr.key} stackId="d" fill={sr.color} radius={i === seriesPresent.length - 1 ? [4, 4, 0, 0] : 0}>
                       {dailyData.map((d) => <Cell key={d.date} fillOpacity={d.projected ? 0.3 : 1} />)}
@@ -241,21 +241,21 @@ export const RendimentosView: React.FC<Props> = ({ balanceAccounts, rows, onUpda
           </section>
 
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-            <section className="lg:col-span-3 rounded-2xl border border-[#11310C]/10 bg-white/55 p-5 space-y-4">
+            <section className="lg:col-span-3 rounded-2xl border border-line bg-surface p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
-                  <h3 className="text-lg font-extrabold text-[#11310C]">Mês a <span className="font-serif italic font-bold text-xl">mês</span></h3>
-                  <p className="text-xs text-[#11310C]/70">Estimado com o saldo lançado em cada mês e o CDI do período.</p>
+                  <h3 className="text-lg font-extrabold text-fg">Mês a <span className="font-serif italic font-bold text-xl">mês</span></h3>
+                  <p className="text-xs text-fg-2">Estimado com o saldo lançado em cada mês e o CDI do período.</p>
                 </div>
                 {legend}
               </div>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%" debounce={100}>
                   <BarChart data={monthlyData} margin={{ top: 8, right: 4, left: -12, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#11310C" strokeOpacity={0.08} />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#11310C' }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#11310C' }} tickFormatter={(v) => `R$${num(v, 0)}`} />
-                    <Tooltip content={<ChartTip mode={mode} />} cursor={{ fill: '#11310C', fillOpacity: 0.05 }} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-ink)" strokeOpacity={0.08} />
+                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--chart-ink)' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--chart-ink)' }} tickFormatter={(v) => `R$${num(v, 0)}`} />
+                    <Tooltip content={<ChartTip mode={mode} />} cursor={{ fill: 'var(--chart-ink)', fillOpacity: 0.05 }} />
                     {seriesPresent.map((sr, i) => (
                       <Bar key={sr.key} dataKey={sr.key} stackId="m" fill={sr.color} radius={i === seriesPresent.length - 1 ? [4, 4, 0, 0] : 0}>
                         {monthlyData.map((d) => <Cell key={d.key} fillOpacity={d.projected ? 0.55 : 1} />)}
@@ -266,10 +266,10 @@ export const RendimentosView: React.FC<Props> = ({ balanceAccounts, rows, onUpda
               </div>
             </section>
 
-            <section className="lg:col-span-2 rounded-2xl border border-[#11310C]/10 bg-white/55 p-5 space-y-4">
+            <section className="lg:col-span-2 rounded-2xl border border-line bg-surface p-5 space-y-4">
               <div>
-                <h3 className="text-lg font-extrabold text-[#11310C]">Montante × <span className="font-serif italic font-bold text-xl">rendimento</span></h3>
-                <p className="text-xs text-[#11310C]/70">Quanto tem em cada caixinha e quanto ela devolve por mês.</p>
+                <h3 className="text-lg font-extrabold text-fg">Montante × <span className="font-serif italic font-bold text-xl">rendimento</span></h3>
+                <p className="text-xs text-fg-2">Quanto tem em cada caixinha e quanto ela devolve por mês.</p>
               </div>
               <ul className="space-y-3.5">
                 {ranking.map((x) => {
@@ -277,13 +277,13 @@ export const RendimentosView: React.FC<Props> = ({ balanceAccounts, rows, onUpda
                   return (
                     <li key={x.acc.id}>
                       <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                        <span className="font-medium text-[#11310C] truncate">{baseName(x.acc.name)}</span>
-                        <span className="tabular-nums font-semibold text-[#11310C] shrink-0">{formatCurrency(m)}<span className="text-[11px] font-normal text-[#11310C]/70">/mês</span></span>
+                        <span className="font-medium text-fg truncate">{baseName(x.acc.name)}</span>
+                        <span className="tabular-nums font-semibold text-fg shrink-0">{formatCurrency(m)}<span className="text-[11px] font-normal text-fg-2">/mês</span></span>
                       </div>
-                      <div className="mt-1.5 h-2 rounded-full bg-[#11310C]/6 overflow-hidden">
+                      <div className="mt-1.5 h-2 rounded-full bg-surface-2 overflow-hidden">
                         <div className="h-full rounded-full" style={{ width: `${(x.y.balanceEstimate / maxMontante) * 100}%`, background: x.acc.series.color }} />
                       </div>
-                      <div className="flex justify-between gap-3 mt-1 text-[11px] text-[#11310C]/70 tabular-nums">
+                      <div className="flex justify-between gap-3 mt-1 text-[11px] text-fg-2 tabular-nums">
                         <span>{formatCurrency(x.y.balanceEstimate)} · {num(x.acc.pct, 0)}% do CDI</span>
                         <span>{formatCurrency(x.y.balanceEstimate ? (m / x.y.balanceEstimate) * 1000 : 0)} a cada R$ 1.000</span>
                       </div>
@@ -294,14 +294,14 @@ export const RendimentosView: React.FC<Props> = ({ balanceAccounts, rows, onUpda
             </section>
           </div>
 
-          <section className="rounded-2xl border border-[#11310C]/10 bg-white/55 overflow-hidden">
+          <section className="rounded-2xl border border-line bg-surface overflow-hidden">
             <div className="px-5 pt-5 pb-3">
-              <h3 className="text-lg font-extrabold text-[#11310C]">Por <span className="font-serif italic font-bold text-xl">caixinha</span></h3>
+              <h3 className="text-lg font-extrabold text-fg">Por <span className="font-serif italic font-bold text-xl">caixinha</span></h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[13px] min-w-[760px]">
                 <thead>
-                  <tr className="text-[11px] uppercase tracking-[0.1em] text-[#11310C]/70 border-y border-[#11310C]/10">
+                  <tr className="text-[11px] uppercase tracking-[0.1em] text-fg-2 border-y border-line">
                     <th className="font-medium px-5 py-2.5">Caixinha</th>
                     <th className="font-medium px-3 py-2.5 text-right">Montante</th>
                     <th className="font-medium px-3 py-2.5 text-right">Hoje, na conta</th>
@@ -310,32 +310,32 @@ export const RendimentosView: React.FC<Props> = ({ balanceAccounts, rows, onUpda
                     <th className="font-medium px-5 py-2.5">Impostos se sacar hoje</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#11310C]/8">
+                <tbody className="divide-y divide-line">
                   {ranking.map((x) => (
                     <tr key={x.acc.id} className="align-top">
                       <td className="px-5 py-3">
-                        <div className="flex items-center gap-2 font-medium text-[#11310C]"><span className="w-2 h-2 rounded-full" style={{ background: x.acc.series.color }} />{baseName(x.acc.name)}</div>
-                        <div className="text-[11px] text-[#11310C]/70 pl-4">{[BANK_LABEL[x.acc.bank], `${num(x.acc.pct, 0)}% do CDI`].filter(Boolean).join(' · ')}</div>
+                        <div className="flex items-center gap-2 font-medium text-fg"><span className="w-2 h-2 rounded-full" style={{ background: x.acc.series.color }} />{baseName(x.acc.name)}</div>
+                        <div className="text-[11px] text-fg-2 pl-4">{[BANK_LABEL[x.acc.bank], `${num(x.acc.pct, 0)}% do CDI`].filter(Boolean).join(' · ')}</div>
                       </td>
                       <td className="px-3 py-3 text-right tabular-nums">{formatCurrency(x.y.balanceEstimate)}</td>
                       <td className="px-3 py-3 text-right tabular-nums">
                         <div className="font-semibold">{formatCurrency(x.y.todayGross * contaFactor(x.acc.bank, x.acc.ir))}</div>
-                        <div className="text-[11px] text-[#11310C]/70">{SHOWS_NET[x.acc.bank] ? `${formatCurrency(x.y.todayGross)} bruto` : `${formatCurrency(x.y.todayNet)} se sacar`}</div>
+                        <div className="text-[11px] text-fg-2">{SHOWS_NET[x.acc.bank] ? `${formatCurrency(x.y.todayGross)} bruto` : `${formatCurrency(x.y.todayNet)} se sacar`}</div>
                       </td>
                       <td className="px-3 py-3 text-right tabular-nums">
                         <div className="font-semibold">{formatCurrency(x.month.full * contaFactor(x.acc.bank, x.acc.ir))}</div>
-                        <div className="text-[11px] text-[#11310C]/70">{SHOWS_NET[x.acc.bank] ? `${formatCurrency(x.month.full)} bruto` : `${formatCurrency(x.month.full * (1 - x.acc.ir))} se sacar`}</div>
+                        <div className="text-[11px] text-fg-2">{SHOWS_NET[x.acc.bank] ? `${formatCurrency(x.month.full)} bruto` : `${formatCurrency(x.month.full * (1 - x.acc.ir))} se sacar`}</div>
                       </td>
                       <td className="px-3 py-3 text-right tabular-nums">{last ? `${num((Math.pow(1 + (last.rate / 100) * (x.acc.pct / 100), 252) - 1) * 100)}%` : '—'}</td>
                       <td className="px-5 py-3">
                         <div className="flex flex-wrap gap-1.5">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#11310C]/10 text-[#11310C]">IR {num(x.acc.ir * 100, 1)}%</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-surface-3 text-fg">IR {num(x.acc.ir * 100, 1)}%</span>
                           {x.y.iofProvision > 0.005 && x.y.iofEndsOn && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FEF3C7] text-[#78350F]">IOF {formatCurrency(x.y.iofProvision)} até {isoToBr(x.y.iofEndsOn)}</span>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-warn-soft text-warn">IOF {formatCurrency(x.y.iofProvision)} até {isoToBr(x.y.iofEndsOn)}</span>
                           )}
                         </div>
                         {onUpdateAccount && (
-                          <button type="button" onClick={() => setEditing(x.acc)} className="mt-1 text-[11px] text-[#11310C]/70 underline underline-offset-2 hover:text-[#11310C] cursor-pointer">
+                          <button type="button" onClick={() => setEditing(x.acc)} className="mt-1 text-[11px] text-fg-2 underline underline-offset-2 hover:text-fg cursor-pointer">
                             {x.acc.investedSince ? 'Editar datas' : 'Informe desde quando está aplicado'}
                           </button>
                         )}
@@ -345,7 +345,7 @@ export const RendimentosView: React.FC<Props> = ({ balanceAccounts, rows, onUpda
                 </tbody>
               </table>
             </div>
-            <footer className="px-5 py-4 border-t border-[#11310C]/10 space-y-1.5 text-[11px] text-[#11310C]/70">
+            <footer className="px-5 py-4 border-t border-line space-y-1.5 text-[11px] text-fg-2">
               <p className="flex gap-1.5"><Info className="w-3.5 h-3.5 shrink-0 mt-px" />
                 “Como cai na conta” mostra o que cada banco credita: no PicPay e no Mercado Pago o rendimento já vem sem o IR; no Nubank vem bruto e o IR só sai no resgate. Rende só em dia útil. O IR só é cobrado no saque (22,5% até 6 meses, 20% até 1 ano, 17,5% até 2 anos, 15% depois). O IOF só existe se sacar nos primeiros 30 dias de cada depósito. O montante parte do último saldo lançado no Resumo.
               </p>

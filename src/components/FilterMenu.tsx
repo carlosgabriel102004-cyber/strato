@@ -33,11 +33,11 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ value, options, onChange
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12.5px] font-medium text-[#11310C]/75 hover:text-[#11310C] hover:bg-[#11310C]/5 transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12.5px] font-medium text-fg-2 hover:text-fg hover:bg-surface-2 transition-colors cursor-pointer"
       >
         <Calendar className="w-3.5 h-3.5" />
         <span>{current}</span>
-        {toggle?.checked && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#C4C240]/30 text-[#11310C]">+ ciclo</span>}
+        {toggle?.checked && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-accent/30 text-fg">+ ciclo</span>}
         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -48,7 +48,7 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ value, options, onChange
               key={o.id}
               type="button"
               onClick={() => { onChange(o.id); setOpen(false); }}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] text-fg hover:bg-surface-2 cursor-pointer"
             >
               {o.label}
               {value === o.id && <Check className="w-3.5 h-3.5" />}
@@ -58,18 +58,18 @@ export const FilterMenu: React.FC<FilterMenuProps> = ({ value, options, onChange
             <button
               type="button"
               onClick={() => { setOpen(false); onCustom(); }}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] text-fg hover:bg-surface-2 cursor-pointer"
             >
               Personalizar…
               {value === 'personalizado' && <Check className="w-3.5 h-3.5" />}
             </button>
           )}
           {toggle && (
-            <label className="flex items-start gap-2.5 px-3 py-2.5 mt-1 border-t border-[#11310C]/8 cursor-pointer">
-              <input type="checkbox" className="mt-0.5 accent-[#11310C]" checked={toggle.checked} onChange={(e) => toggle.onChange(e.target.checked)} />
+            <label className="flex items-start gap-2.5 px-3 py-2.5 mt-1 border-t border-line cursor-pointer">
+              <input type="checkbox" className="mt-0.5 accent-brand" checked={toggle.checked} onChange={(e) => toggle.onChange(e.target.checked)} />
               <span>
-                <span className="block text-[13px] text-[#11310C]">{toggle.label}</span>
-                {toggle.hint && <span className="block text-[11px] text-[#11310C]/50">{toggle.hint}</span>}
+                <span className="block text-[13px] text-fg">{toggle.label}</span>
+                {toggle.hint && <span className="block text-[11px] text-fg-3">{toggle.hint}</span>}
               </span>
             </label>
           )}

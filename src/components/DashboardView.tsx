@@ -35,6 +35,7 @@ import { formatCurrency, formatPercent, formatDateBR } from '../utils/formatters
 import { getTransactionAllocatedMonthLabel, calculateEffectiveInvoiceDate } from '../utils/sheetParser';
 import { transactionMatchesSubscription, subscriptionPriceForMonth, subscriptionStartIso } from '../utils/subscriptions';
 import { Receipt } from 'lucide-react';
+import type { PaymentReminder } from '../utils/paymentReminders';
 
 const MONTH_ORDER: Record<string, number> = {
   janeiro: 1, jan: 1,
@@ -113,15 +114,15 @@ const CustomAreaTooltip = ({ active, payload, label }: any) => {
     const activeCardsInCycle: string[] = dataPoint?.activeCardsInCycle || [];
 
     return (
-      <div className="liquid-glass-tooltip p-3.5 rounded-2xl text-[#FAFBF6] space-y-1.5 z-50 min-w-[230px]">
+      <div className="liquid-glass-tooltip p-3.5 rounded-2xl text-brand-fg space-y-1.5 z-50 min-w-[230px]">
         <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-1.5">
-          <p className="text-xs font-black text-[#C4C240] uppercase tracking-wider">{fullName}</p>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#C4C240]/20 text-[#C4C240]">
+          <p className="text-xs font-black text-accent uppercase tracking-wider">{fullName}</p>
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-accent/20 text-accent">
             {isCardCycleMonth ? 'Ciclo do Cartão' : 'Visão Consolidada'}
           </span>
         </div>
         {isCardCycleMonth && activeCardsInCycle.length > 0 && (
-          <p className="text-[10px] text-[#C4C240]/90 font-semibold leading-tight pb-1 border-b border-white/10">
+          <p className="text-[10px] text-accent/90 font-semibold leading-tight pb-1 border-b border-white/10">
             Compra 1x hoje cai aqui: {activeCardsInCycle.join(', ')}
           </p>
         )}
@@ -129,7 +130,7 @@ const CustomAreaTooltip = ({ active, payload, label }: any) => {
           {payload.map((entry: any, index: number) => (
             <p key={index} className="text-xs font-semibold text-white flex items-center justify-between gap-3">
               <span className="text-white/80">{entry.name}:</span>
-              <span className="font-extrabold text-[#C4C240]">{formatCurrency(Number(entry.value))}</span>
+              <span className="font-extrabold text-accent">{formatCurrency(Number(entry.value))}</span>
             </p>
           ))}
         </div>
@@ -147,6 +148,7 @@ interface DashboardViewProps {
   subscriptions?: Subscription[];
   selectedMonth: string;
   onNavigateToTab: (tabId: string) => void;
+  reminders?: PaymentReminder[];
   onOpenManualModal: () => void;
   onUpdateMonthData?: (monthKey: string, updated: Partial<MonthSummaryData>) => void;
   taxSettings?: TaxSettings;
@@ -154,12 +156,12 @@ interface DashboardViewProps {
   balanceAccounts?: { name: string; investedSince?: string | null }[];
 }
 
-const RENDIMENTO_COLOR = '#54A6C9'; // chart-azul: rendimentos das caixinhas
+const RENDIMENTO_COLOR = 'var(--chart-blue)'; // chart-azul: rendimentos das caixinhas
 // Séries do gráfico principal: áreas com degradê leve, a maior desenhada primeiro para as linhas menores ficarem por cima.
 const CHART_SERIES = [
-  { key: 'Renda', color: '#11310C', fill: 0.32 },
-  { key: 'Sobra', color: '#C4C240', fill: 0.45 },
-  { key: 'Gastos', color: '#E13513', fill: 0.28 },
+  { key: 'Renda', color: 'var(--chart-ink)', fill: 0.32 },
+  { key: 'Sobra', color: 'var(--accent)', fill: 0.45 },
+  { key: 'Gastos', color: 'var(--danger-solid)', fill: 0.28 },
   { key: 'Rendimentos', color: RENDIMENTO_COLOR, fill: 0.35 },
 ];
 const MONTH_NAMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -174,6 +176,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   subscriptions = [],
   selectedMonth,
   onNavigateToTab,
+  reminders = [],
   onOpenManualModal,
   onUpdateMonthData,
   taxSettings,
@@ -613,7 +616,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     displayExpenses = weekTxs.reduce((sum, t) => sum + (t.type === 'expense' ? t.amount - (t.cashbackAmount || 0) : t.type === 'reembolso' ? -t.amount : 0), 0);
     displayLeftover = displayIncome - displayExpenses;
   } else if (timeRange === '3-meses') {
-    periodLabel = 'nos 3 Mêses';
+    periodLabel = 'nos 3 Meses';
     const monthList = realMonthsKeys.slice(-3).map(k => effectiveMonthsData[k] || allMonthsData[k]);
     displayIncome = monthList.reduce((sum: number, m) => sum + ((m as MonthSummaryData).totalIncome || 0), 0);
     displayExpenses = monthList.reduce((sum: number, m) => sum + ((m as MonthSummaryData).totalExpenses || 0) + pendingSubscriptionsFor((m as MonthSummaryData).month).total, 0);
@@ -673,8 +676,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Abacaxi Pay Inspired Welcome & Range Selector */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-1">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#11310C] tracking-tight">
-            Controle <span className="italic font-medium text-[#11310C]/70">Financeiro</span> de Alta Precisão
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-fg tracking-tight">
+            Controle <span className="italic font-medium text-fg-2">Financeiro</span> de Alta Precisão
           </h1>
         </div>
 
@@ -697,68 +700,109 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             aria-checked={includeYields}
             onClick={toggleYields}
             title="Soma os rendimentos das caixinhas aos ganhos e à sobra"
-            className="inline-flex items-center gap-2 h-8 px-2.5 rounded-lg text-[12.5px] font-medium text-[#11310C]/75 hover:text-[#11310C] hover:bg-[#11310C]/5 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 h-8 px-2.5 rounded-lg text-[12.5px] font-medium text-fg-2 hover:text-fg hover:bg-surface-2 transition-colors cursor-pointer"
           >
-            <span className={`relative w-7 h-4 rounded-full transition-colors ${includeYields ? 'bg-[#11310C]' : 'bg-[#11310C]/20'}`}>
-              <span className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white shadow-sm transition-transform ${includeYields ? 'translate-x-3' : ''}`} />
+            <span className={`relative w-7 h-4 rounded-full transition-colors ${includeYields ? 'bg-brand' : 'bg-fg/20'}`}>
+              <span className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-surface shadow-sm transition-transform ${includeYields ? 'translate-x-3' : ''}`} />
             </span>
             Somar rendimentos
           </button>
         </div>
       </div>
 
+      {/* Faixa de estado: responde em um segundo se está tudo bem e o que fazer */}
+      {(() => {
+        const overdue = reminders.filter((r) => r.daysUntilDue < 0);
+        const soon = reminders.filter((r) => r.daysUntilDue >= 0 && r.daysUntilDue <= 3);
+        const negative = displayLeftover < 0;
+        const tone = overdue.length || negative ? 'danger' : soon.length ? 'warn' : 'ok';
+        const names = (list: PaymentReminder[]) => list.slice(0, 3).map((r) => r.name).join(', ') + (list.length > 3 ? ` e mais ${list.length - 3}` : '');
+        const headline = negative
+          ? `Gastos passaram dos ganhos ${periodLabel.toLowerCase()} em ${formatCurrency(Math.abs(displayLeftover))}.`
+          : `Sobraram ${formatCurrency(displayLeftover)} ${periodLabel.toLowerCase()}.`;
+        const detail = overdue.length
+          ? `${overdue.length === 1 ? '1 conta atrasada' : `${overdue.length} contas atrasadas`}: ${names(overdue)}.`
+          : soon.length
+          ? `${soon.length === 1 ? '1 conta vence' : `${soon.length} contas vencem`} nos próximos 3 dias: ${names(soon)}.`
+          : 'Nenhuma conta atrasada ou vencendo nos próximos dias.';
+        const styles = {
+          ok: 'bg-ok-soft border-ok-line',
+          warn: 'bg-warn-soft border-warn-line',
+          danger: 'bg-danger-soft border-danger-line',
+        }[tone];
+        const detailColor = { ok: 'text-fg-2', warn: 'text-warn', danger: 'text-danger' }[tone];
+        const dot = { ok: 'bg-ok', warn: 'bg-warn', danger: 'bg-danger-solid' }[tone];
+        return (
+          <div role="status" className={`flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-2 px-4 py-3 rounded-xl border ${styles}`}>
+            <span className={`hidden sm:block w-2 h-2 rounded-full shrink-0 ${dot}`} aria-hidden />
+            <p className="text-[13px] leading-snug min-w-0">
+              <span className="font-semibold text-fg">{headline}</span> <span className={detailColor}>{detail}</span>
+            </p>
+            {(overdue.length > 0 || soon.length > 0) && (
+              <button
+                type="button"
+                onClick={() => onNavigateToTab('cartoes')}
+                className="sm:ml-auto shrink-0 self-start sm:self-auto h-8 px-3 rounded-lg border border-line-strong bg-surface text-[13px] font-medium text-fg hover:bg-surface-2 cursor-pointer transition-colors duration-150"
+              >
+                Ver contas a pagar
+              </button>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Primary Financial Metric Cards Grid */}
-      <div className="rounded-2xl border border-[#11310C]/10 bg-white/55 overflow-hidden">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#11310C]/10">
+      <div className="rounded-2xl border border-line bg-surface overflow-hidden">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px bg-line">
         {/* Metric 1: Ganho no Período */}
-        <div className="p-5 relative overflow-hidden">
+        <div className="bg-surface p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-medium text-[#11310C]/60 uppercase tracking-[0.12em]">
+            <span className="text-[11px] font-medium text-fg-3 uppercase tracking-[0.12em]">
               Ganhos {periodLabel}
             </span>
-            <ArrowUpRight className="w-4 h-4 text-emerald-700" />
+            <ArrowUpRight className="w-4 h-4 text-ok" />
           </div>
-          <div className="font-serif text-3xl sm:text-[34px] font-semibold tracking-tight text-[#11310C]">
+          <div className="font-serif text-3xl sm:text-[34px] font-semibold tracking-tight text-fg">
             {formatCurrency(displayIncome)}
           </div>
           <div className="flex items-center gap-2 mt-2">
-            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#C4C240]/25 text-[#11310C]">
+            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-accent/25 text-fg">
               Entradas
             </span>
-            <span className="text-[11px] font-medium text-[#11310C]/60">
+            <span className="text-[11px] font-medium text-fg-3">
               período selecionado
             </span>
           </div>
         </div>
 
         {/* Metric 2: Gasto no Período (Chili Red) */}
-        <div className="p-5 relative overflow-hidden">
+        <div className="bg-surface p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-medium text-[#11310C]/60 uppercase tracking-[0.12em]">
+            <span className="text-[11px] font-medium text-fg-3 uppercase tracking-[0.12em]">
               Gastos {periodLabel}
             </span>
-            <ArrowDownRight className="w-4 h-4 text-[#E13513]" />
+            <ArrowDownRight className="w-4 h-4 text-danger" />
           </div>
-          <div className="font-serif text-3xl sm:text-[34px] font-semibold tracking-tight text-[#E13513]">
+          <div className="font-serif text-3xl sm:text-[34px] font-semibold tracking-tight text-danger">
             {formatCurrency(displayExpenses)}
           </div>
           <div className="flex items-center gap-2 mt-2">
-            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FDECE9] text-[#E13513]">
+            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-danger-soft text-danger">
               Saídas
             </span>
-            <span className="text-[11px] font-medium text-[#11310C]/60">período selecionado</span>
+            <span className="text-[11px] font-medium text-fg-3">período selecionado</span>
           </div>
         </div>
 
         {/* Metric 3: Sobrou no Período (Estética Dinheiro Total Consolidado) */}
-        <div className="bg-[#11310C] p-5 text-[#FAFBF6] space-y-3 relative overflow-hidden flex flex-col justify-between">
+        <div className="bg-brand p-5 text-brand-fg space-y-3 relative overflow-hidden flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#C4C240] flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#C4C240]" />
+              <span className="text-xs font-extrabold uppercase tracking-widest text-accent flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-accent" />
                 Sobrou {periodLabel}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#C4C240] text-[#11310C]">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-accent text-on-accent">
                 LÍQUIDO
               </span>
             </div>
@@ -766,27 +810,27 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {formatCurrency(displayLeftover)}
             </div>
           </div>
-          <div className="flex items-center gap-2 pt-2 border-t border-white/10 text-xs text-[#FAFBF6]/80 font-medium">
+          <div className="flex items-center gap-2 pt-2 border-t border-white/10 text-xs text-brand-fg/80 font-medium">
             <span>Disponível para aportes & investimentos</span>
           </div>
         </div>
 
         {/* Metric 5: Total em Investimentos */}
-        <div className="p-5 relative overflow-hidden">
+        <div className="bg-surface p-5 relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-medium text-[#11310C]/60 uppercase tracking-[0.12em]">
+            <span className="text-[11px] font-medium text-fg-3 uppercase tracking-[0.12em]">
               Investimentos
             </span>
-            <TrendingUp className="w-4 h-4 text-[#11310C]/60" />
+            <TrendingUp className="w-4 h-4 text-fg-3" />
           </div>
-          <div className="font-serif text-3xl sm:text-[34px] font-semibold tracking-tight text-[#11310C]">
+          <div className="font-serif text-3xl sm:text-[34px] font-semibold tracking-tight text-fg">
             {formatCurrency(currentMonthData.totalInvestments)}
           </div>
           <div className="flex items-center gap-2 mt-2">
-            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#11310C]/10 text-[#11310C]">
+            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-surface-3 text-fg">
               +1.15% a.m.
             </span>
-            <span className="text-[11px] font-medium text-[#11310C]/60">Rendimento médio</span>
+            <span className="text-[11px] font-medium text-fg-3">Rendimento médio</span>
           </div>
         </div>
       </div>
@@ -794,27 +838,27 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Rendimentos das caixinhas: uma linha só, embaixo dos números.
           À esquerda (debaixo de Ganhos) o total ganhos + rendimentos; à direita os detalhes. */}
       {currentYield && currentYield.gross > 0 && (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 py-2.5 border-t border-[#11310C]/10 text-[12px] text-[#11310C]/70">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 py-2.5 border-t border-line text-[12px] text-fg-2">
           {includeYields && periodYield > 0 ? (
             <span>
-              Ganhos <strong className="text-[#11310C] tabular-nums">{formatCurrency(incomeWithoutYields)}</strong> + <strong className="text-[#11310C] tabular-nums">{formatCurrency(periodYield)}</strong> de rendimentos
+              Ganhos <strong className="text-fg tabular-nums">{formatCurrency(incomeWithoutYields)}</strong> + <strong className="text-fg tabular-nums">{formatCurrency(periodYield)}</strong> de rendimentos
             </span>
           ) : timeRange === 'este-mes' && (
             <span>
-              Ganhos + rendimentos: <strong className="text-[#11310C] tabular-nums">{formatCurrency(incomeWithoutYields + currentYield.toDateConta)}</strong>
+              Ganhos + rendimentos: <strong className="text-fg tabular-nums">{formatCurrency(incomeWithoutYields + currentYield.toDateConta)}</strong>
             </span>
           )}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 sm:ml-auto">
-            <span className="flex items-center gap-1.5 font-semibold text-[#11310C]">
+            <span className="flex items-center gap-1.5 font-semibold text-fg">
               <span className="w-2 h-2 rounded-full" style={{ background: RENDIMENTO_COLOR }} /> Rendimentos
             </span>
-            <span><strong className="text-[#11310C] tabular-nums">{formatCurrency(currentYield.dailyConta)}</strong> por dia útil</span>
+            <span><strong className="text-fg tabular-nums">{formatCurrency(currentYield.dailyConta)}</strong> por dia útil</span>
             <span>
-              <strong className="text-[#11310C] tabular-nums">{formatCurrency(currentYield.conta)}</strong>{' '}
+              <strong className="text-fg tabular-nums">{formatCurrency(currentYield.conta)}</strong>{' '}
               {currentYield.isPartial ? 'previsto em' : 'em'} {MONTH_NAMES[new Date().getMonth()].toLowerCase()} ({formatCurrency(currentYield.toDateConta)} até hoje)
             </span>
             {salary && salary.amount > 0 && (
-              <span><strong className="text-[#11310C] tabular-nums">{((currentYield.conta / salary.amount) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</strong> do salário</span>
+              <span><strong className="text-fg tabular-nums">{((currentYield.conta / salary.amount) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</strong> do salário</span>
             )}
           </div>
         </div>
@@ -824,21 +868,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Tax Calculation Breakdown Card (When Enabled in Settings) */}
       {isTaxActive && (
         <div className="glass-card rounded-3xl p-6 border border-white/90 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#11310C]/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-line">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-[#11310C] text-[#C4C240] flex items-center justify-center font-bold shadow-xs">
+              <div className="w-9 h-9 rounded-2xl bg-brand text-accent flex items-center justify-center font-bold shadow-xs">
                 <Receipt className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-extrabold text-base text-[#11310C]">
+                <h3 className="font-extrabold text-base text-fg">
                   Cálculo de Imposto sobre Renda ({taxPct}%)
                 </h3>
-                <p className="text-xs text-[#11310C]/70 font-medium">
+                <p className="text-xs text-fg-2 font-medium">
                   Desconto de {taxPct}% aplicado sobre os ganhos totais {periodLabel}
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#11310C] text-[#C4C240] uppercase tracking-wider self-start sm:self-auto shadow-xs">
+            <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-brand text-accent uppercase tracking-wider self-start sm:self-auto shadow-xs">
               Imposto Ativo
             </span>
           </div>
@@ -846,60 +890,60 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* 3 Centered Sub-cards: Imposto (Spending Style), Renda Líquida (Clear Green Style), Sobra Líquida (Sobra do Mês Style) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
             {/* Card 1: Imposto (Mesmo estilo do container de Gastos) */}
-            <div className="glass-card rounded-3xl p-5 border border-white/90 relative overflow-hidden group hover:border-[#E13513]/30 transition-all flex flex-col justify-between">
+            <div className="glass-card rounded-3xl p-5 border border-white/90 relative overflow-hidden group hover:border-danger-line/30 transition-all flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-[#11310C]/70 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-fg-2 uppercase tracking-wider">
                     Imposto ({taxPct}%)
                   </span>
-                  <div className="w-8 h-8 rounded-xl bg-[#FDECE9] text-[#E13513] flex items-center justify-center">
-                    <ArrowDownRight className="w-4 h-4 text-[#E13513]" />
+                  <div className="w-8 h-8 rounded-xl bg-danger-soft text-danger flex items-center justify-center">
+                    <ArrowDownRight className="w-4 h-4 text-danger" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#E13513]">
+                <div className="text-2xl sm:text-3xl font-extrabold text-danger">
                   - {formatCurrency(computedTaxAmount)}
                 </div>
               </div>
               <div className="flex items-center gap-2 mt-3">
-                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FDECE9] text-[#E13513]">
+                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-danger-soft text-danger">
                   Desconto Renda
                 </span>
-                <span className="text-[11px] font-medium text-[#11310C]/60">{taxPct}% sobre ganhos</span>
+                <span className="text-[11px] font-medium text-fg-3">{taxPct}% sobre ganhos</span>
               </div>
             </div>
 
             {/* Card 2: Renda Líquida (Mesmo estilo do container de Ganhos/Verde Claro) */}
-            <div className="glass-card rounded-3xl p-5 border border-white/90 relative overflow-hidden group hover:border-[#C4C240]/40 transition-all flex flex-col justify-between">
+            <div className="glass-card rounded-3xl p-5 border border-white/90 relative overflow-hidden group hover:border-accent/40 transition-all flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-[#11310C]/70 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-fg-2 uppercase tracking-wider">
                     Renda Líquida
                   </span>
-                  <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
-                    <ArrowUpRight className="w-4 h-4 text-emerald-700" />
+                  <div className="w-8 h-8 rounded-xl bg-ok-soft text-ok flex items-center justify-center">
+                    <ArrowUpRight className="w-4 h-4 text-ok" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#11310C]">
+                <div className="text-2xl sm:text-3xl font-extrabold text-fg">
                   {formatCurrency(computedNetIncome)}
                 </div>
               </div>
               <div className="flex items-center gap-2 mt-3">
-                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#C4C240]/25 text-[#11310C]">
+                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-accent/25 text-fg">
                   Pós-Impostos
                 </span>
-                <span className="text-[11px] font-medium text-[#11310C]/60">ganho efetivo</span>
+                <span className="text-[11px] font-medium text-fg-3">ganho efetivo</span>
               </div>
             </div>
 
             {/* Card 3: Sobra Líquida (Mesmo estilo do container da Sobra do Mês / Dark Green) */}
-            <div className="glass-dark-card rounded-3xl p-5 text-[#FAFBF6] space-y-3 relative overflow-hidden glaze-shine flex flex-col justify-between">
+            <div className="glass-dark-card rounded-3xl p-5 text-brand-fg space-y-3 relative overflow-hidden glaze-shine flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-extrabold uppercase tracking-widest text-[#C4C240] flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-[#C4C240]" />
+                  <span className="text-xs font-extrabold uppercase tracking-widest text-accent flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-accent" />
                     Sobra Líquida
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#C4C240] text-[#11310C]">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-accent text-on-accent">
                     LÍQUIDO
                   </span>
                 </div>
@@ -907,7 +951,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {formatCurrency(computedNetLeftover)}
                 </div>
               </div>
-              <div className="flex items-center gap-2 pt-2 border-t border-white/10 text-xs text-[#FAFBF6]/80 font-medium">
+              <div className="flex items-center gap-2 pt-2 border-t border-white/10 text-xs text-brand-fg/80 font-medium">
                 <span>Após impostos e despesas {periodLabel}</span>
               </div>
             </div>
@@ -916,15 +960,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {/* Main Content Area: Chart + AI Insights Widget */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Interactive Wealth Chart (2 Cols) */}
-        <div className="lg:col-span-2 glass-card rounded-3xl p-6 border border-white/90 space-y-4">
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-[#11310C]/10">
+        <div className="xl:col-span-2 glass-card rounded-3xl p-6 border border-white/90 space-y-4">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-line">
             <div>
-              <h3 className="text-lg font-extrabold text-[#11310C]">
-                Evolução do <span className="font-serif italic font-bold text-xl text-[#C4C240]">Dinheiro Total</span> e Sobras
+              <h3 className="text-lg font-extrabold text-fg">
+                Evolução do <span className="font-serif italic font-bold text-xl text-accent">Dinheiro Total</span> e Sobras
               </h3>
-              <p className="text-xs text-[#11310C]/60">
+              <p className="text-xs text-fg-3">
                 Histórico sincronizado das planilhas mensais
               </p>
             </div>
@@ -948,9 +992,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 }}
               />
 
-              <div className="h-4 w-px bg-[#11310C]/15 hidden sm:block" />
+              <div className="h-4 w-px bg-surface-3 hidden sm:block" />
 
-              <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-[#11310C]">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-fg">
                 {CHART_SERIES.map((sr) => (
                   <span key={sr.key} className="flex items-center gap-1.5">
                     <span className="w-3.5 h-[3px] rounded-full" style={{ background: sr.color }} /> {sr.key}
@@ -971,15 +1015,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </linearGradient>
                   ))}
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#11310C" strokeOpacity={0.08} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-ink)" strokeOpacity={0.08} />
                 <XAxis
                   dataKey="fullName"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#11310C', fontWeight: 600 }}
+                  tick={{ fontSize: 11, fill: 'var(--chart-ink)', fontWeight: 600 }}
                   tickFormatter={(v) => String(v).split(' ')[0]}
                 />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#11310C' }} tickFormatter={(v) => `R$${v/1000}k`} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: 'var(--chart-ink)' }} tickFormatter={(v) => `R$${v/1000}k`} />
                 <Tooltip content={<CustomAreaTooltip />} />
                 {CHART_SERIES.map((sr) => (
                   <Area
@@ -990,7 +1034,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     strokeWidth={3}
                     fill={`url(#chartFill-${sr.key})`}
                     fillOpacity={1}
-                    activeDot={{ r: 5, fill: sr.color, stroke: '#FCFCFA', strokeWidth: 2 }}
+                    activeDot={{ r: 5, fill: sr.color, stroke: 'var(--surface)', strokeWidth: 2 }}
                     connectNulls
                     isAnimationActive={true}
                     animationDuration={800}
@@ -1003,25 +1047,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* AI Recommendations Card (1 Col) */}
-        <div className="glass-dark-card rounded-3xl p-6 text-[#FAFBF6] flex flex-col justify-between space-y-4 relative glaze-shine">
+        <div className="glass-dark-card rounded-3xl p-6 text-brand-fg flex flex-col justify-between space-y-4 relative glaze-shine">
           <div>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#C4C240] flex items-center justify-center text-[#11310C]">
+                <div className="w-8 h-8 rounded-xl bg-accent flex items-center justify-center text-on-accent">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-sm text-[#FAFBF6]">
-                    Recomendações <span className="font-serif italic font-bold text-base text-[#C4C240]">Gemini IA</span>
+                  <h3 className="font-extrabold text-sm text-brand-fg">
+                    Recomendações <span className="font-serif italic font-bold text-base text-accent">Gemini IA</span>
                   </h3>
-                  <p className="text-[10px] text-[#FAFBF6]/60">Análise automática dos seus dados</p>
+                  <p className="text-[10px] text-brand-fg/60">Análise automática dos seus dados</p>
                 </div>
               </div>
 
               <button
                 onClick={fetchAiInsights}
                 disabled={isLoadingAi}
-                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#C4C240] transition-all cursor-pointer"
+                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-accent transition-all cursor-pointer"
                 title="Atualizar análise da IA"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoadingAi ? 'animate-spin' : ''}`} />
@@ -1031,7 +1075,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {/* List of Recommendations */}
             <div className="space-y-3 mt-4">
               {isLoadingAi ? (
-                <div className="py-8 text-center text-xs text-[#FAFBF6]/60 animate-pulse">
+                <div className="py-8 text-center text-xs text-brand-fg/60 animate-pulse">
                   Gerando recomendações personalizadas com Gemini AI...
                 </div>
               ) : aiRecommendations.length > 0 ? (
@@ -1041,20 +1085,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     className="p-3.5 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-md space-y-1 hover:bg-white/15 transition-all"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-[#C4C240]">
+                      <span className="text-xs font-extrabold text-accent">
                         {rec.title}
                       </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#C4C240]/20 text-[#C4C240]">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent/20 text-accent">
                         {rec.impact}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#FAFBF6]/85 font-medium leading-snug">
+                    <p className="text-[11px] text-brand-fg/85 font-medium leading-snug">
                       {rec.description}
                     </p>
                   </div>
                 ))
               ) : (
-                <div className="p-3.5 rounded-2xl bg-white/10 text-xs font-medium text-[#FAFBF6]/70">
+                <div className="p-3.5 rounded-2xl bg-white/10 text-xs font-medium text-brand-fg/70">
                   Sua saúde financeira está excelente! Mantenha a sobra de R$ {formatCurrency(currentMonthData.leftover)} investida.
                 </div>
               )}
@@ -1063,7 +1107,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <button
             onClick={() => onNavigateToTab('resumo')}
-            className="w-full py-2.5 rounded-2xl bg-[#C4C240] text-[#11310C] font-extrabold text-xs flex items-center justify-center gap-2 hover:bg-[#B5B333] transition-all cursor-pointer"
+            className="w-full py-2.5 rounded-2xl bg-accent text-on-accent font-extrabold text-xs flex items-center justify-center gap-2 hover:bg-accent transition-all cursor-pointer"
           >
             <span>Ver Balanço Geral Completo</span>
             <ArrowRight className="w-4 h-4" />
@@ -1072,52 +1116,52 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Secondary Grid: Recent Transactions + Cards Overview */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Recent Transactions List (2 Cols) */}
-        <div className="lg:col-span-2 glass-card rounded-3xl p-6 border border-white/90 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#11310C]/10">
+        <div className="xl:col-span-2 glass-card rounded-3xl p-6 border border-white/90 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-line">
             <div>
-              <h3 className="text-lg font-extrabold text-[#11310C]">
-                Últimas <span className="font-serif italic font-bold text-xl text-[#C4C240]">Movimentações</span>
+              <h3 className="text-lg font-extrabold text-fg">
+                Últimas <span className="font-serif italic font-bold text-xl text-accent">Movimentações</span>
               </h3>
-              <p className="text-xs text-[#11310C]/60">Entradas e saídas sincronizadas</p>
+              <p className="text-xs text-fg-3">Entradas e saídas sincronizadas</p>
             </div>
             <button
               onClick={() => onNavigateToTab('extrato')}
-              className="text-xs font-bold text-[#11310C] hover:text-[#C4C240] flex items-center gap-1 transition-all cursor-pointer"
+              className="text-xs font-bold text-fg hover:text-accent flex items-center gap-1 transition-all cursor-pointer"
             >
               <span>Ver Extrato Completo</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="divide-y divide-[#11310C]/8">
+          <div className="divide-y divide-line">
             {groupedTransactions.slice(0, 5).map((tx) => (
               <div
                 key={tx.id}
-                className="flex items-center justify-between py-3 px-1 hover:bg-[#11310C]/[0.03] transition-colors"
+                className="flex items-center justify-between py-3 px-1 hover:bg-brand/[0.03] transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs ${
                       tx.type === 'income'
-                        ? 'bg-emerald-100 text-emerald-800'
+                        ? 'bg-ok-soft text-ok'
                         : tx.type === 'expense'
-                        ? 'bg-[#FDECE9] text-[#E13513]'
-                        : 'bg-[#C4C240]/25 text-[#11310C]'
+                        ? 'bg-danger-soft text-danger'
+                        : 'bg-accent/25 text-fg'
                     }`}
                   >
                     {tx.type === 'income' ? (
-                      <ArrowUpRight className="w-4 h-4 text-emerald-700" />
+                      <ArrowUpRight className="w-4 h-4 text-ok" />
                     ) : tx.type === 'expense' ? (
-                      <ArrowDownRight className="w-4 h-4 text-[#E13513]" />
+                      <ArrowDownRight className="w-4 h-4 text-danger" />
                     ) : (
-                      <TrendingUp className="w-4 h-4 text-[#11310C]" />
+                      <TrendingUp className="w-4 h-4 text-fg" />
                     )}
                   </div>
                   <div>
-                    <h4 className="font-bold text-xs text-[#11310C]">{tx.description}</h4>
-                    <p className="text-[10px] font-medium text-[#11310C]/60">
+                    <h4 className="font-bold text-xs text-fg">{tx.description}</h4>
+                    <p className="text-[10px] font-medium text-fg-3">
                       {tx.category} • {formatDateBR(tx.date)} • {tx.paymentMethod}
                     </p>
                   </div>
@@ -1127,15 +1171,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <div
                     className={`font-extrabold text-xs ${
                       tx.type === 'income'
-                        ? 'text-[#11310C]'
+                        ? 'text-fg'
                         : tx.type === 'expense'
-                        ? 'text-[#E13513]'
-                        : 'text-[#11310C]'
+                        ? 'text-danger'
+                        : 'text-fg'
                     }`}
                   >
                     {tx.type === 'income' || tx.type === 'reembolso' ? '+' : '-'} {formatCurrency(tx.amount)}
                   </div>
-                  <span className="text-[9px] font-semibold text-[#11310C]/50">
+                  <span className="text-[9px] font-semibold text-fg-3">
                     {tx.sourceSheet}
                   </span>
                 </div>
@@ -1146,34 +1190,34 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Credit Cards Quick Invoice Widget (1 Col) */}
         <div className="glass-card rounded-3xl p-6 border border-white/90 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#11310C]/10">
+          <div className="flex items-center justify-between pb-3 border-b border-line">
             <div>
-              <h3 className="text-lg font-extrabold text-[#11310C]">
-                Faturas dos <span className="font-serif italic font-bold text-xl text-[#C4C240]">Cartões</span>
+              <h3 className="text-lg font-extrabold text-fg">
+                Faturas dos <span className="font-serif italic font-bold text-xl text-accent">Cartões</span>
               </h3>
-              <p className="text-xs text-[#11310C]/60">Abertura e fechamento</p>
+              <p className="text-xs text-fg-3">Abertura e fechamento</p>
             </div>
             <button
               onClick={() => onNavigateToTab('cartoes')}
-              className="p-1.5 rounded-xl bg-[#11310C]/5 hover:bg-[#11310C]/10 text-[#11310C] transition-all cursor-pointer"
+              className="p-1.5 rounded-xl bg-surface-2 hover:bg-surface-3 text-fg transition-all cursor-pointer"
             >
               <CreditCard className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="divide-y divide-[#11310C]/8">
+          <div className="divide-y divide-line">
             {creditCards.map((card) => (
               <div
                 key={card.id}
                 className="py-3 px-1 space-y-1.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-xs text-[#11310C]">{card.name}</span>
+                  <span className="font-bold text-xs text-fg">{card.name}</span>
                   <span
                     className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
                       card.status === 'fechada'
-                        ? 'bg-[#E13513]/15 text-[#E13513]'
-                        : 'bg-[#C4C240]/30 text-[#11310C]'
+                        ? 'bg-danger-solid/15 text-danger'
+                        : 'bg-accent/30 text-fg'
                     }`}
                   >
                     {card.status === 'fechada' ? 'Fatura Fechada' : 'Fatura Aberta'}
@@ -1182,13 +1226,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                 <div className="flex items-center justify-between pt-1">
                   <div>
-                    <p className="text-[10px] text-[#11310C]/60 font-semibold">Fatura Atual</p>
-                    <p className="text-sm font-extrabold text-[#11310C]">
+                    <p className="text-[10px] text-fg-3 font-semibold">Fatura Atual</p>
+                    <p className="text-sm font-extrabold text-fg">
                       {formatCurrency(card.currentInvoice)}
                     </p>
                   </div>
 
-                  <div className="text-right text-[10px] text-[#11310C]/70">
+                  <div className="text-right text-[10px] text-fg-2">
                     <p>Fechamento: Dia {card.closingDay}</p>
                     <p>Vencimento: Dia {card.dueDay}</p>
                   </div>
@@ -1202,46 +1246,46 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Custom Date Range Calendar Modal */}
       {isCalendarModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#FAFBF6] border border-[#11310C]/20 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[#11310C]/10">
+          <div className="bg-surface border border-line-strong rounded-3xl p-6 max-w-md w-full shadow-none space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#11310C] text-[#C4C240] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-brand text-accent flex items-center justify-center">
                   <Calendar className="w-4 h-4" />
                 </div>
-                <h3 className="text-lg font-extrabold text-[#11310C]">
+                <h3 className="text-lg font-extrabold text-fg">
                   Personalizar Período
                 </h3>
               </div>
               <button
                 onClick={() => setIsCalendarModalOpen(false)}
-                className="p-1.5 text-[#11310C]/60 hover:text-[#11310C] rounded-xl hover:bg-[#11310C]/5 transition-all cursor-pointer"
+                className="p-1.5 text-fg-3 hover:text-fg rounded-xl hover:bg-surface-2 transition-all cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs text-[#11310C]/70">
+            <p className="text-xs text-fg-2">
               Escolha o intervalo de datas inicial e final para filtrar os indicadores e gráficos do seu painel:
             </p>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#11310C]/80">Data Inicial</label>
+                <label className="text-xs font-bold text-fg-2">Data Inicial</label>
                 <input
                   type="date"
                   value={customRange.start}
                   onChange={(e) => setCustomRange((prev) => ({ ...prev, start: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white border border-[#11310C]/15 rounded-xl text-xs font-bold text-[#11310C] focus:outline-none focus:border-[#C4C240]"
+                  className="w-full px-3 py-2 bg-surface border border-line-strong rounded-xl text-xs font-bold text-fg focus:outline-none focus:border-accent"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#11310C]/80">Data Final</label>
+                <label className="text-xs font-bold text-fg-2">Data Final</label>
                 <input
                   type="date"
                   value={customRange.end}
                   onChange={(e) => setCustomRange((prev) => ({ ...prev, end: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white border border-[#11310C]/15 rounded-xl text-xs font-bold text-[#11310C] focus:outline-none focus:border-[#C4C240]"
+                  className="w-full px-3 py-2 bg-surface border border-line-strong rounded-xl text-xs font-bold text-fg focus:outline-none focus:border-accent"
                 />
               </div>
             </div>
@@ -1249,7 +1293,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 onClick={() => setIsCalendarModalOpen(false)}
-                className="px-4 py-2 text-xs font-bold text-[#11310C]/70 hover:text-[#11310C] cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-fg-2 hover:text-fg cursor-pointer"
               >
                 Cancelar
               </button>
@@ -1258,7 +1302,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   setTimeRange('personalizado');
                   setIsCalendarModalOpen(false);
                 }}
-                className="px-5 py-2.5 bg-[#11310C] text-[#C4C240] rounded-xl text-xs font-extrabold shadow-md hover:bg-[#11310C]/90 transition-all cursor-pointer flex items-center gap-2"
+                className="px-5 py-2.5 bg-brand text-accent rounded-xl text-xs font-extrabold shadow-md hover:bg-brand-hover transition-all cursor-pointer flex items-center gap-2"
               >
                 <Check className="w-4 h-4" />
                 Aplicar Filtro
@@ -1270,21 +1314,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {/* Chart Custom Months Selection Modal (Affects ONLY the chart) */}
       {isChartModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#11310C]/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-[#FAFBF6] border border-[#11310C]/20 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-[#11310C]/10 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-fg/40 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-surface border border-line-strong rounded-3xl p-6 max-w-md w-full shadow-none space-y-5">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-[#11310C]/5 text-[#11310C]">
-                  <Calendar className="w-5 h-5 text-[#11310C]" />
+                <div className="p-2 rounded-xl bg-surface-2 text-fg">
+                  <Calendar className="w-5 h-5 text-fg" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-[#11310C]">Meses do Gráfico</h3>
-                  <p className="text-[11px] text-[#11310C]/60">Filtro exclusivo para a evolução visual do gráfico</p>
+                  <h3 className="text-base font-extrabold text-fg">Meses do Gráfico</h3>
+                  <p className="text-[11px] text-fg-3">Filtro exclusivo para a evolução visual do gráfico</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsChartModalOpen(false)}
-                className="p-1 rounded-xl hover:bg-[#11310C]/5 text-[#11310C]/70 cursor-pointer"
+                className="p-1 rounded-xl hover:bg-surface-2 text-fg-2 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1293,11 +1337,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {/* Quick interval selectors */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#11310C]/80">A partir de:</label>
+                <label className="text-xs font-bold text-fg-2">A partir de:</label>
                 <select
                   value={chartCustomStart || allChronologicalMonths[0] || ''}
                   onChange={(e) => setChartCustomStart(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-[#11310C]/15 rounded-xl text-xs font-bold text-[#11310C] focus:outline-none focus:border-[#C4C240]"
+                  className="w-full px-3 py-2 bg-surface border border-line-strong rounded-xl text-xs font-bold text-fg focus:outline-none focus:border-accent"
                 >
                   {allChronologicalMonths.map((m) => (
                     <option key={m} value={m}>
@@ -1308,11 +1352,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#11310C]/80">Até o mês:</label>
+                <label className="text-xs font-bold text-fg-2">Até o mês:</label>
                 <select
                   value={chartCustomEnd || allChronologicalMonths[allChronologicalMonths.length - 1] || ''}
                   onChange={(e) => setChartCustomEnd(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-[#11310C]/15 rounded-xl text-xs font-bold text-[#11310C] focus:outline-none focus:border-[#C4C240]"
+                  className="w-full px-3 py-2 bg-surface border border-line-strong rounded-xl text-xs font-bold text-fg focus:outline-none focus:border-accent"
                 >
                   {allChronologicalMonths.map((m) => (
                     <option key={m} value={m}>
@@ -1325,14 +1369,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             {/* Individual month selection toggles */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold text-[#11310C]/80">
+              <div className="flex items-center justify-between text-xs font-bold text-fg-2">
                 <span>Ou selecione meses específicos:</span>
                 <button
                   type="button"
                   onClick={() => {
                     setChartCustomMonths([...allChronologicalMonths]);
                   }}
-                  className="text-[11px] text-[#11310C] underline font-bold cursor-pointer hover:text-[#C4C240]"
+                  className="text-[11px] text-fg underline font-bold cursor-pointer hover:text-accent"
                 >
                   Marcar todos
                 </button>
@@ -1367,12 +1411,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       }}
                       className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all text-left flex items-center justify-between cursor-pointer ${
                         isChecked
-                          ? 'bg-[#11310C] text-[#FAFBF6] border-[#11310C]'
-                          : 'bg-white/80 text-[#11310C]/70 border-[#11310C]/15 hover:border-[#11310C]/40'
+                          ? 'bg-brand text-brand-fg border-brand'
+                          : 'bg-surface text-fg-2 border-line-strong hover:border-fg/40'
                       }`}
                     >
                       <span className="truncate">{m.split(' ')[0]}</span>
-                      {isChecked && <Check className="w-3.5 h-3.5 text-[#C4C240] shrink-0" />}
+                      {isChecked && <Check className="w-3.5 h-3.5 text-accent shrink-0" />}
                     </button>
                   );
                 })}
@@ -1380,22 +1424,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             {/* Toggle to include future projected months */}
-            <div className="pt-2 border-t border-[#11310C]/10 flex items-center justify-between">
-              <label className="text-xs font-semibold text-[#11310C]/80 cursor-pointer flex items-center gap-2">
+            <div className="pt-2 border-t border-line flex items-center justify-between">
+              <label className="text-xs font-semibold text-fg-2 cursor-pointer flex items-center gap-2">
                 <input
                   type="checkbox"
                   checked={includeProjectedInChart}
                   onChange={(e) => setIncludeProjectedInChart(e.target.checked)}
-                  className="rounded text-[#11310C] focus:ring-[#C4C240]"
+                  className="rounded text-fg focus:ring-accent"
                 />
                 Incluir projeções futuras (+8 meses)
               </label>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#11310C]/10">
+            <div className="flex items-center justify-end gap-3 pt-2 border-t border-line">
               <button
                 onClick={() => setIsChartModalOpen(false)}
-                className="px-4 py-2 text-xs font-bold text-[#11310C]/70 hover:text-[#11310C] cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-fg-2 hover:text-fg cursor-pointer"
               >
                 Cancelar
               </button>
@@ -1404,7 +1448,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   setChartTimeRange('personalizado');
                   setIsChartModalOpen(false);
                 }}
-                className="px-5 py-2.5 bg-[#11310C] text-[#C4C240] rounded-xl text-xs font-extrabold shadow-md hover:bg-[#11310C]/90 transition-all cursor-pointer flex items-center gap-2"
+                className="px-5 py-2.5 bg-brand text-accent rounded-xl text-xs font-extrabold shadow-md hover:bg-brand-hover transition-all cursor-pointer flex items-center gap-2"
               >
                 <Check className="w-4 h-4" />
                 Aplicar ao Gráfico

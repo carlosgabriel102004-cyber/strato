@@ -147,8 +147,8 @@ export const PlanilhasView: React.FC<PlanilhasViewProps> = ({
   return (
     <div className="w-full space-y-6 pb-12 overflow-hidden">
       {syncApiMessage && (
-        <div className="p-4 rounded-2xl bg-emerald-100/90 text-emerald-950 font-extrabold text-xs flex items-center gap-2 border border-emerald-300">
-          <CheckCircle2 className="w-4 h-4 text-emerald-700 flex-shrink-0" />
+        <div className="p-4 rounded-2xl bg-ok-soft/90 text-ok font-extrabold text-xs flex items-center gap-2 border border-ok-line">
+          <CheckCircle2 className="w-4 h-4 text-ok flex-shrink-0" />
           <span>{syncApiMessage}</span>
         </div>
       )}
@@ -160,23 +160,23 @@ export const PlanilhasView: React.FC<PlanilhasViewProps> = ({
         {/* Upload File Box */}
         <div className="glass-card rounded-3xl p-6 border border-white/90 space-y-4">
           <div>
-            <h3 className="text-lg font-extrabold text-[#11310C]">
-              Subir <span className="font-serif italic font-bold text-xl text-[#C4C240]">Arquivos</span> de Planilha (CSV / XLSX)
+            <h3 className="text-lg font-extrabold text-fg">
+              Subir <span className="font-serif italic font-bold text-xl text-accent">Arquivos</span> de Planilha (CSV / XLSX)
             </h3>
-            <p className="text-xs text-[#11310C]/60">
+            <p className="text-xs text-fg-3">
               Envie suas planilhas de extratos, cartões, investimentos, dívidas ou assinaturas
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#11310C]/70 mb-1">
+            <label className="block text-xs font-bold text-fg-2 mb-1">
               Selecione a Categoria da Planilha
             </label>
             <CustomSelect
               value={selectedSheetType}
               onChange={(val) => setSelectedSheetType(val as any)}
               className="w-full"
-              buttonClassName="w-full py-2.5 bg-white/90"
+              buttonClassName="w-full py-2.5 bg-surface"
               options={[
                 { value: 'extrato', label: 'Planilha de Extrato Bancário' },
                 { value: 'cartoes', label: 'Planilha de Faturas de Cartões' },
@@ -204,18 +204,18 @@ export const PlanilhasView: React.FC<PlanilhasViewProps> = ({
             }}
             className={`border-2 border-dashed rounded-3xl p-8 text-center transition-all cursor-pointer flex flex-col items-center justify-center space-y-3 ${
               isDragOver
-                ? 'border-[#C4C240] bg-[#C4C240]/10'
-                : 'border-[#11310C]/20 bg-white/60 hover:bg-white hover:border-[#C4C240]'
+                ? 'border-accent bg-accent/10'
+                : 'border-line-strong bg-surface hover:bg-surface hover:border-accent'
             }`}
           >
-            <div className="w-12 h-12 rounded-2xl bg-[#11310C] text-[#C4C240] flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-brand text-accent flex items-center justify-center">
               <Upload className="w-6 h-6" />
             </div>
             <div>
-              <p className="font-extrabold text-xs text-[#11310C]">
+              <p className="font-extrabold text-xs text-fg">
                 Arraste sua planilha aqui ou clique para selecionar
               </p>
-              <p className="text-[10px] text-[#11310C]/60 mt-0.5">
+              <p className="text-[10px] text-fg-3 mt-0.5">
                 Suporta formatos .CSV, .XLSX, .XLS e .OFX
               </p>
             </div>
@@ -233,15 +233,15 @@ export const PlanilhasView: React.FC<PlanilhasViewProps> = ({
             />
             <label
               htmlFor="file-upload-input"
-              className="px-4 py-2 rounded-2xl liquid-button font-extrabold text-xs text-[#11310C] cursor-pointer"
+              className="px-4 py-2 rounded-2xl liquid-button font-extrabold text-xs text-fg cursor-pointer"
             >
               Escolher Arquivo
             </label>
           </div>
 
           {uploadStatus && (
-            <div className="p-3 rounded-2xl bg-emerald-100 text-emerald-900 font-bold text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+            <div className="p-3 rounded-2xl bg-ok-soft text-ok font-bold text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-ok" />
               <span>{uploadStatus}</span>
             </div>
           )}
@@ -250,37 +250,37 @@ export const PlanilhasView: React.FC<PlanilhasViewProps> = ({
         {/* Google Sheets Integration Form */}
         <div className="glass-card rounded-3xl p-6 border border-white/90 space-y-4">
           <div>
-            <h3 className="text-lg font-extrabold text-[#11310C]">
-              Vincular <span className="font-serif italic font-bold text-xl text-[#C4C240]">Google Sheets</span>
+            <h3 className="text-lg font-extrabold text-fg">
+              Vincular <span className="font-serif italic font-bold text-xl text-accent">Google Sheets</span>
             </h3>
-            <p className="text-xs text-[#11310C]/60">
+            <p className="text-xs text-fg-3">
               Cole o link da sua planilha na nuvem para sincronização automática
             </p>
           </div>
 
           <form onSubmit={handleConnectGoogleSheet} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#11310C]/70 mb-1">
+              <label className="block text-xs font-bold text-fg-2 mb-1">
                 Link Público / Compartilhado do Google Sheets
               </label>
               <div className="relative">
-                <LinkIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#11310C]/40" />
+                <LinkIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-fg-4" />
                 <input
                   type="url"
                   required
                   placeholder="https://docs.google.com/spreadsheets/d/1ABC..."
                   value={googleSheetUrl}
                   onChange={(e) => setGoogleSheetUrl(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white/90 border border-[#11310C]/20 text-xs font-medium text-[#11310C] focus:outline-none focus:ring-2 focus:ring-[#C4C240]"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-surface border border-line-strong text-xs font-medium text-fg focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 rounded-2xl bg-[#11310C] text-[#FAFBF6] font-extrabold text-xs flex items-center justify-center gap-2 hover:bg-[#1A4713] transition-all cursor-pointer"
+              className="w-full py-3 rounded-2xl bg-brand text-brand-fg font-extrabold text-xs flex items-center justify-center gap-2 hover:bg-brand-hover transition-all cursor-pointer"
             >
-              <FileSpreadsheet className="w-4 h-4 text-[#C4C240]" />
+              <FileSpreadsheet className="w-4 h-4 text-accent" />
               <span>Conectar Google Sheet</span>
             </button>
           </form>
@@ -289,37 +289,37 @@ export const PlanilhasView: React.FC<PlanilhasViewProps> = ({
 
       {/* Connected Spreadsheets List - Minimalist Design */}
       <div className="glass-card rounded-3xl p-6 border border-white/90 space-y-4 overflow-hidden">
-        <div className="flex items-center justify-between pb-3 border-b border-[#11310C]/10">
+        <div className="flex items-center justify-between pb-3 border-b border-line">
           <div>
-            <h3 className="text-base font-extrabold text-[#11310C]">
+            <h3 className="text-base font-extrabold text-fg">
               Planilhas Conectadas
             </h3>
           </div>
-          <span className="text-xs font-extrabold text-[#11310C]">
+          <span className="text-xs font-extrabold text-fg">
             {spreadsheets.length} planilhas
           </span>
         </div>
 
-        <div className="divide-y divide-[#11310C]/08 rounded-2xl bg-white/80 border border-[#11310C]/10 overflow-hidden">
+        <div className="divide-y divide-line rounded-2xl bg-surface border border-line overflow-hidden">
           {spreadsheets.map((sheet) => (
             <div
               key={sheet.id}
-              className="p-3.5 flex items-center justify-between gap-4 hover:bg-white transition-all"
+              className="p-3.5 flex items-center justify-between gap-4 hover:bg-surface transition-all"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-[#11310C] text-[#C4C240] flex items-center justify-center font-bold flex-shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-brand text-accent flex items-center justify-center font-bold flex-shrink-0">
                   <FileSpreadsheet className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="font-extrabold text-xs text-[#11310C] truncate">{sheet.title}</h4>
-                  <p className="text-[10px] text-[#11310C]/60 truncate">
+                  <h4 className="font-extrabold text-xs text-fg truncate">{sheet.title}</h4>
+                  <p className="text-[10px] text-fg-3 truncate">
                     {sheet.fileName || 'Google Sheet'} • {sheet.recordsCount} registros
                   </p>
                 </div>
               </div>
 
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex-shrink-0">
-                <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Sincronizado
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-ok-soft text-ok flex-shrink-0">
+                <CheckCircle2 className="w-3 h-3 text-ok" /> Sincronizado
               </span>
             </div>
           ))}
