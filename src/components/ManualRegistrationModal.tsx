@@ -6,11 +6,19 @@ import { CustomSelect } from './CustomSelect';
 interface ManualRegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddTransaction: (transaction: Omit<Transaction, 'id'>) => Promise<void>;
+  onAddTransaction: (transaction: Omit<Transaction, 'id'> | Omit<Transaction, 'id'>[]) => Promise<void>;
   selectedMonth: string;
   accountOptions?: string[];
   paymentOptions?: string[];
 }
+
+/** Mesma data N meses depois (dia 31 vira o último dia do mês). */
+const addMonths = (iso: string, n: number) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  const target = new Date(y, m - 1 + n, 1);
+  const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+};
 
 export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = ({
   isOpen,
@@ -36,8 +44,14 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
   const [account, setAccount] = useState('');
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
+  const [installments, setInstallments] = useState('1');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
+
+  // Parcelas só para saída no cartão
+  const canSplit = type === 'expense' && /cart[aã]o/i.test(paymentMethod);
+  const parcelCount = Math.max(1, Math.min(48, parseInt(installments, 10) || 1));
+  const amountNumber = parseFloat((amount || '0').replace(',', '.')) || 0;
 
   if (!isOpen) return null;
 
@@ -49,19 +63,36 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      await onAddTransaction({
+      const base = {
         date,
         description,
         category: type === 'cashback' ? 'Cashback' : category,
         amount: numAmount,
-        type: type === 'cashback' ? 'reembolso' : type,
+        type: (type === 'cashback' ? 'reembolso' : type) as TransactionType,
         paymentMethod,
         account: account.trim() || undefined,
         invoiceDueDateStr: dueDate ? dueDate : undefined,
         sourceSheet: 'Supabase',
-        status: 'concluido',
+        status: 'concluido' as const,
         notes,
-      });
+      };
+      const n = canSplit ? parcelCount : 1;
+      if (n > 1) {
+        // Compra parcelada: uma parcela por mês, "nome (1/12)", "(2/12)"... O centavo que sobra vai na 1ª.
+        const cents = Math.round(numAmount * 100);
+        const each = Math.floor(cents / n);
+        await onAddTransaction(
+          Array.from({ length: n }, (_, i) => ({
+            ...base,
+            description: `${description.trim()} (${i + 1}/${n})`,
+            amount: (each + (i === 0 ? cents - each * n : 0)) / 100,
+            date: addMonths(date, i),
+            invoiceDueDateStr: dueDate ? addMonths(dueDate, i) : undefined,
+          }))
+        );
+      } else {
+        await onAddTransaction(base);
+      }
     } catch (err: any) {
       setSubmitError(err?.message || 'Não foi possível salvar o lançamento.');
       setIsSubmitting(false);
@@ -77,6 +108,7 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
       setDescription('');
       setAmount('');
       setNotes('');
+      setInstallments('1');
     }, 1200);
   };
 
@@ -305,6 +337,31 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
                 />
               </div>
             </div>
+
+            {/* Parcelas (só saída no cartão) */}
+            {canSplit && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#11310C]/70 uppercase mb-1">
+                    Parcelas
+                  </label>
+                  <CustomSelect
+                    className="w-full"
+                    buttonClassName="w-full"
+                    value={installments}
+                    onChange={setInstallments}
+                    options={Array.from({ length: 24 }, (_, i) => ({ value: String(i + 1), label: i === 0 ? 'À vista (1x)' : `${i + 1}x` }))}
+                  />
+                </div>
+                <p className="text-[11px] text-[#11310C]/60 pb-2.5">
+                  {parcelCount > 1
+                    ? amountNumber > 0
+                      ? `${parcelCount}x de ${(Math.floor((amountNumber * 100) / parcelCount) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}, uma por mês a partir da data da compra. O valor acima é o total da compra.`
+                      : 'Digite o valor total da compra; o app divide nas parcelas.'
+                    : 'Escolha o número de parcelas se a compra foi parcelada.'}
+                </p>
+              </div>
+            )}
 
             {/* Submit CTA */}
             <div className="pt-3">

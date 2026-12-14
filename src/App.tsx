@@ -536,8 +536,9 @@ export function App() {
   }, [didInitialSync, paymentReminders]);
 
   // Save a new transaction in Supabase, then reload so every total is recalculated
-  const handleAddTransaction = async (newTx: Omit<Transaction, 'id'>) => {
-    await insertTransaction(newTx);
+  const handleAddTransaction = async (newTx: Omit<Transaction, 'id'> | Omit<Transaction, 'id'>[]) => {
+    // compra parcelada chega como lista: grava todas e recarrega uma vez só
+    for (const tx of Array.isArray(newTx) ? newTx : [newTx]) await insertTransaction(tx);
     await fetchLiveSheets();
   };
 
