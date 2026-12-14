@@ -246,7 +246,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
     const sameMonth = today.getFullYear() * 12 + today.getMonth() === nextKey;
     const defaultDate = sameMonth ? today.toISOString().slice(0, 10) : `${Math.floor(nextKey / 12)}-${String((nextKey % 12) + 1).padStart(2, '0')}-05`;
     const initial: Record<string, string> = { date: defaultDate };
-    activeAccounts.forEach((a) => { initial[a.id] = moneyText(lastRealRow?.balances?.[a.name]); });
+    activeAccounts.forEach((a) => { initial[a.id] = moneyText(lastRealRow?.balances?.[a.name]); initial[`rate:${a.id}`] = splitAccountName(a.name).rate; });
     setBalanceForm({ title: `Saldos de ${nextLabel}`, initial, accounts: activeAccounts });
   };
   React.useEffect(() => {
@@ -891,7 +891,7 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
                             onClick={(e) => {
                               e.stopPropagation();
                               const initial: Record<string, string> = { date: brToIso(row.date) };
-                              balanceAccounts.forEach((a) => { initial[a.id] = moneyText(row.balances?.[a.name]); });
+                              balanceAccounts.forEach((a) => { initial[a.id] = moneyText(row.balances?.[a.name]); initial[`rate:${a.id}`] = splitAccountName(a.name).rate; });
                               setBalanceForm({ title: `Editar saldos de ${row.monthLabel}`, initial, previousDate: brToIso(row.date), accounts: balanceAccounts });
                             }}
                             className="ml-1 p-1 rounded-md text-[#11310C]/40 hover:text-[#11310C] hover:bg-[#11310C]/5 cursor-pointer"
@@ -1027,7 +1027,18 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
         submitLabel="Salvar saldos"
         fields={[
           { name: 'date', label: 'Data dos saldos', type: 'date', required: true },
-          ...(balanceForm?.accounts || []).map((a) => ({ name: a.id, label: a.name, type: 'money' as const, half: true, placeholder: '0,00' })),
+          ...(balanceForm?.accounts || []).map((a) => {
+            const { base, rate } = splitAccountName(a.name);
+            const variable = rate.startsWith('vari');
+            return {
+              name: a.id,
+              label: variable ? a.name : base,
+              type: 'money' as const,
+              half: true,
+              placeholder: '0,00',
+              side: variable ? undefined : { name: `rate:${a.id}`, suffix: '% CDI', placeholder: '0', title: `% do CDI de ${base}` },
+            };
+          }),
         ]}
         onClose={() => setBalanceForm(null)}
         onSubmit={async (v) => {
@@ -1036,6 +1047,15 @@ export const ResumoView: React.FC<ResumoViewProps> = ({
             const raw = (v[a.id] || '').trim();
             values[a.id] = raw ? parseMoney(raw) : null;
           });
+          // % do CDI mudou? renomeia a conta (o % fica no nome, ex.: "picpay metas (105%)")
+          for (const a of balanceForm?.accounts || []) {
+            const { base, rate } = splitAccountName(a.name);
+            const typed = (v[`rate:${a.id}`] ?? '').trim();
+            if (rate.startsWith('vari') || !typed) continue;
+            const next = Number(typed.replace('%', '').replace(',', '.'));
+            if (!Number.isFinite(next) || next < 0) throw new Error(`% do CDI inválido em: ${base}`);
+            if (next !== Number(rate.replace(',', '.')) && onUpdateAccount) await onUpdateAccount(a.id, { name: joinAccountName(base, String(next)) });
+          }
           await onSaveBalances!(v.date, values, balanceForm?.previousDate);
         }}
       />

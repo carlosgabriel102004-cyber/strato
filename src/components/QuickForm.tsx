@@ -11,6 +11,7 @@ export interface QuickField {
   required?: boolean;
   hint?: string;
   half?: boolean; // ocupa meia linha
+  side?: { name: string; suffix: string; placeholder?: string; title?: string }; // campo pequeno ao lado (ex.: % do CDI)
 }
 
 interface QuickFormProps {
@@ -102,14 +103,29 @@ export const QuickForm: React.FC<QuickFormProps> = ({ open, title, subtitle, fie
                   options={f.options || []}
                 />
               ) : (
-                <input
-                  className={`${input} ${f.type === 'money' || f.type === 'number' ? 'text-right tabular-nums' : ''}`}
-                  type={f.type === 'date' ? 'date' : 'text'}
-                  inputMode={f.type === 'money' || f.type === 'number' ? 'decimal' : undefined}
-                  placeholder={f.placeholder}
-                  value={values[f.name] ?? ''}
-                  onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))}
-                />
+                <span className="flex items-center gap-1.5">
+                  <input
+                    className={`${input} ${f.type === 'money' || f.type === 'number' ? 'text-right tabular-nums' : ''}`}
+                    type={f.type === 'date' ? 'date' : 'text'}
+                    inputMode={f.type === 'money' || f.type === 'number' ? 'decimal' : undefined}
+                    placeholder={f.placeholder}
+                    value={values[f.name] ?? ''}
+                    onChange={(e) => setValues((v) => ({ ...v, [f.name]: e.target.value }))}
+                  />
+                  {f.side && (
+                    <span className="shrink-0 flex items-center gap-1" title={f.side.title}>
+                      <input
+                        className="w-14 h-10 px-2 rounded-lg glass-field text-[13px] text-right tabular-nums text-[#11310C] placeholder-[#11310C]/35"
+                        inputMode="decimal"
+                        aria-label={f.side.title || f.side.suffix}
+                        placeholder={f.side.placeholder}
+                        value={values[f.side.name] ?? ''}
+                        onChange={(e) => setValues((v) => ({ ...v, [f.side!.name]: e.target.value }))}
+                      />
+                      <span className="text-[11px] text-[#11310C]/55 leading-tight">{f.side.suffix}</span>
+                    </span>
+                  )}
+                </span>
               )}
               {f.hint && <span className="block text-[11px] text-[#11310C]/45 mt-1">{f.hint}</span>}
             </label>
