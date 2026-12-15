@@ -843,11 +843,16 @@ export function App() {
                 newGoalRequest={goalRequest}
                 accountOptions={
                   (currentMonthSummary.accountColumnsMeta && currentMonthSummary.accountColumnsMeta.length > 0)
-                    ? currentMonthSummary.accountColumnsMeta.map((col) => ({
-                        name: col.name,
-                        label: col.name,
-                        balance: currentMonthSummary.accountBalances ? (currentMonthSummary.accountBalances[col.name] || 0) : 0,
-                      }))
+                    ? (() => {
+                        // Saldo mais recente lançado (não projetado), seja qual for o mês aberto.
+                        const realRows = (currentMonthSummary.accountDetailsRows || []).filter((r: any) => !r.isProjected && r.balances);
+                        const latest = realRows.length > 0 ? realRows[realRows.length - 1].balances : currentMonthSummary.accountBalances;
+                        return currentMonthSummary.accountColumnsMeta.map((col) => ({
+                          name: col.name,
+                          label: col.name,
+                          balance: latest ? (latest[col.name] || 0) : 0,
+                        }));
+                      })()
                     : [
                         { name: 'confrinho picpay pj (102%)', label: 'PicPay PJ (Cofrinho) - 102% CDI', balance: 68036.06 },
                         { name: 'picpay pf (121%)', label: 'PicPay PF - 121% CDI', balance: 4330.15 },

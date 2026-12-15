@@ -55,6 +55,15 @@ export const MetasView: React.FC<MetasViewProps> = ({
 
   const availableAccounts = accountOptions && accountOptions.length > 0 ? accountOptions : fallbackAccountOptions;
 
+  // Meta vinculada a uma conta acompanha o saldo dela. Compara pelo nome sem o "(x%)",
+  // para continuar ligada quando o % do CDI muda.
+  const baseName = (name: string) => name.replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase();
+  const linkedAccountOf = (goal: FinancialGoal) =>
+    goal.targetAccount && accountOptions && accountOptions.length > 0
+      ? accountOptions.find((a) => baseName(a.name) === baseName(goal.targetAccount!))
+      : undefined;
+  const currentOf = (goal: FinancialGoal) => linkedAccountOf(goal)?.balance ?? goal.currentAmount;
+
   // Form states for new goal
   const [title, setTitle] = useState('');
   const [targetAmount, setTargetAmount] = useState('');
@@ -158,7 +167,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
     setIsCalculatingAi(true);
     setAiAnalysis(null);
 
-    const remaining = goal.targetAmount - goal.currentAmount;
+    const remaining = goal.targetAmount - currentOf(goal);
     const monthly = goal.monthlyContribution || 1000;
     const monthsToGoal = Math.ceil(remaining / (monthly * 1.008)); // factoring ~10% p.a. yield
 
@@ -173,7 +182,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
           investments: 116800,
           goalTitle: goal.title,
           goalTarget: goal.targetAmount,
-          goalCurrent: goal.currentAmount,
+          goalCurrent: currentOf(goal),
           goalMonthly: goal.monthlyContribution,
         }),
       });
@@ -196,7 +205,7 @@ export const MetasView: React.FC<MetasViewProps> = ({
   };
 
   const totalGoalTarget = goals.reduce((acc, g) => acc + g.targetAmount, 0);
-  const totalGoalCurrent = goals.reduce((acc, g) => acc + g.currentAmount, 0);
+  const totalGoalCurrent = goals.reduce((acc, g) => acc + currentOf(g), 0);
   const overallGoalProgress = totalGoalTarget > 0 ? Math.round((totalGoalCurrent / totalGoalTarget) * 100) : 0;
 
   return (
@@ -333,8 +342,10 @@ export const MetasView: React.FC<MetasViewProps> = ({
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {goals.map((goal) => {
-              const pct = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100));
-              const remaining = goal.targetAmount - goal.currentAmount;
+              const linked = linkedAccountOf(goal);
+              const current = currentOf(goal);
+              const pct = Math.min(100, Math.round((current / goal.targetAmount) * 100));
+              const remaining = goal.targetAmount - current;
 
               return (
                 <div
@@ -357,14 +368,14 @@ export const MetasView: React.FC<MetasViewProps> = ({
                     {goal.targetAccount && (
                       <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#11310C] bg-[#11310C]/5 px-2.5 py-1 rounded-xl border border-[#11310C]/10 w-fit">
                         <span className="w-2 h-2 rounded-full bg-[#C4C240]" />
-                        <span>Conta: {goal.targetAccount}</span>
+                        <span>Conta: {linked?.name ?? goal.targetAccount}</span>
                       </div>
                     )}
 
                     <div className="flex items-baseline justify-between pt-1">
                       <div>
                         <span className="text-[10px] font-bold text-[#11310C]/50 uppercase block">Acumulado</span>
-                        <span className="text-lg font-black text-[#11310C]">{formatCurrency(goal.currentAmount)}</span>
+                        <span className="text-lg font-black text-[#11310C]">{formatCurrency(current)}</span>
                       </div>
                       <div className="text-right">
                         <span className="text-[10px] font-bold text-[#11310C]/50 uppercase block">Meta & Aporte</span>
@@ -625,11 +636,32 @@ export const MetasView: React.FC<MetasViewProps> = ({
       )}
 
       {/* Modal: Quick Deposit */}
-      {depositGoalId && (
+      {depositGoalId && (() => {
+        const depositGoal = goals.find((g) => g.id === depositGoalId);
+        const depositLinked = depositGoal ? linkedAccountOf(depositGoal) : undefined;
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
           <div className="glass-card rounded-3xl max-w-sm w-full p-6 border border-white space-y-4 shadow-2xl bg-white">
             <h3 className="text-lg font-extrabold text-[#11310C]">Registrar Aporte na Meta</h3>
 
+            {depositLinked ? (
+              <div className="space-y-3 text-xs font-semibold text-[#11310C]">
+                <p className="leading-relaxed">
+                  Esta meta acompanha o saldo da conta <strong>{depositLinked.name}</strong>, hoje em{' '}
+                  <strong>{formatCurrency(depositLinked.balance)}</strong>.
+                </p>
+                <p className="leading-relaxed text-[#11310C]/70">
+                  Depois de guardar o dinheiro na caixinha, atualize o saldo dessa conta em <strong>Resumo → Editar saldos</strong>. O acumulado da meta muda sozinho.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setDepositGoalId(null)}
+                  className="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer shadow-md"
+                >
+                  Entendi
+                </button>
+              </div>
+            ) : (
             <form onSubmit={handleDepositSubmit} className="space-y-3 text-xs font-semibold text-[#11310C]">
               <div>
                 <label className="block mb-1">Valor do Aporte (R$)</label>
@@ -659,9 +691,11 @@ export const MetasView: React.FC<MetasViewProps> = ({
                 </button>
               </div>
             </form>
+            )}
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 };
