@@ -22,6 +22,15 @@ export interface Transaction {
   isProjectedSubscription?: boolean; // assinatura prevista, ainda não lançada (só exibição)
   cashbackAmount?: number; // cashback da fatura do cartão sobre esta compra (abate o gasto)
   invoiceDueDateStr?: string; // Data formatada do vencimento (ex: "08/08/2026")
+  items?: TransactionItem[]; // o que foi cada coisa dentro da compra (opcional)
+}
+
+/** Um item dentro de uma compra: descrição, valor e categoria próprios. */
+export interface TransactionItem {
+  id?: string;
+  description: string;
+  amount: number;
+  category: string;
 }
 
 export interface CreditCardSheet {

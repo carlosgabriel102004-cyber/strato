@@ -19,6 +19,8 @@ import { projectedSubscriptionCharges } from '../utils/subscriptions';
 import { formatCurrency, formatDateBR } from '../utils/formatters';
 import { getTransactionAllocatedMonthLabel, getMonthLabelFromIsoDate, getCurrentMonthLabel, calculateEffectiveInvoiceDate } from '../utils/sheetParser';
 import { CustomSelect } from './CustomSelect';
+import { PurchaseItemsPanel } from './PurchaseItemsPanel';
+import { TransactionItem } from '../types';
 
 interface ExtratoViewProps {
   transactions: Transaction[];
@@ -28,6 +30,7 @@ interface ExtratoViewProps {
   monthsList?: string[];
   subscriptions?: Subscription[];
   creditCards?: CreditCardSheet[];
+  onSaveItems?: (transactionId: string, items: TransactionItem[]) => Promise<void>;
 }
 
 const DEFAULT_MONTHS_LIST = [
@@ -53,8 +56,12 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
   monthsList = DEFAULT_MONTHS_LIST,
   subscriptions = [],
   creditCards = [],
+  onSaveItems,
 }) => {
   const currentMonthLabel = getCurrentMonthLabel();
+  // Compra aberta na sub-aba de itens
+  const [itemsTx, setItemsTx] = useState<Transaction | null>(null);
+  const canOpenItems = (tx: Transaction) => Boolean(onSaveItems) && tx.type === 'expense' && !tx.isProjectedSubscription && !String(tx.id).startsWith('prevista-');
 
   // Automatically ensure ExtratoView initializes on the current month on mount
   useEffect(() => {
@@ -95,7 +102,7 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
   }, [filterMonthScope]);
 
   // Categories & Accounts lists
-  const categories = Array.from(new Set(transactions.map((t) => t.category))).filter(Boolean);
+  const categories = Array.from(new Set([...transactions.map((t) => t.category), ...transactions.flatMap((t) => (t.items || []).map((it) => it.category))])).filter(Boolean);
   const accounts = Array.from(new Set(transactions.map((t) => t.account || 'Geral'))).filter(Boolean);
   const paymentMethods = Array.from(new Set(transactions.map((t) => t.paymentMethod || 'PIX'))).filter(Boolean);
   const daysInMonth = Array.from({ length: 31 }, (_, i) => (i + 1).toString().padStart(2, '0'));
@@ -125,7 +132,7 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
     }
 
     const matchesType = filterType === 'todos' || tx.type === filterType;
-    const matchesCategory = filterCategory === 'todas' || tx.category === filterCategory;
+    const matchesCategory = filterCategory === 'todas' || tx.category === filterCategory || (tx.items || []).some((it) => it.category === filterCategory);
     const matchesAccount = filterAccount === 'todas' || (tx.account || 'Geral') === filterAccount;
     const matchesMethod = filterMethod === 'todos' || (tx.paymentMethod || '') === filterMethod;
 
@@ -608,7 +615,9 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
                     {dayTxs.map((tx) => (
                       <div
                         key={tx.id}
-                        className={`flex items-center justify-between p-3.5 sm:p-4 hover:bg-[#FAFBF6]/80 transition-all group ${tx.isProjectedSubscription ? 'opacity-60' : ''}`}
+                        onClick={canOpenItems(tx) ? () => setItemsTx(tx) : undefined}
+                        title={canOpenItems(tx) ? 'Ver ou separar os itens da compra' : undefined}
+                        className={`flex items-center justify-between p-3.5 sm:p-4 hover:bg-[#FAFBF6]/80 transition-all group ${tx.isProjectedSubscription ? 'opacity-60' : ''} ${canOpenItems(tx) ? 'cursor-pointer' : ''}`}
                       >
                         {/* Left: Icon & Description & Subtitle Metadata */}
                         <div className="flex items-center gap-3 sm:gap-4 min-w-0 pr-2">
@@ -656,6 +665,14 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
                               <span className="text-[#11310C]/80 font-medium">
                                 {tx.category}
                               </span>
+                              {(tx.items?.length || 0) > 0 && (
+                                <>
+                                  <span>·</span>
+                                  <span className="font-bold text-[#11310C] px-1.5 py-0.5 rounded border border-[#11310C]/15">
+                                    {tx.items!.length} {tx.items!.length === 1 ? 'item' : 'itens'}
+                                  </span>
+                                </>
+                              )}
                               {tx.isCreditCard && tx.invoiceDueDateStr && (
                                 <>
                                   <span>·</span>
@@ -711,7 +728,11 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
               <tbody className="divide-y divide-[#11310C]/5 font-semibold">
                 {sortedFilteredTransactions.length > 0 ? (
                   sortedFilteredTransactions.map((tx) => (
-                    <tr key={tx.id} className={`hover:bg-white/80 transition-all ${tx.isProjectedSubscription ? 'opacity-60' : ''}`}>
+                    <tr
+                      key={tx.id}
+                      onClick={canOpenItems(tx) ? () => setItemsTx(tx) : undefined}
+                      className={`hover:bg-white/80 transition-all ${tx.isProjectedSubscription ? 'opacity-60' : ''} ${canOpenItems(tx) ? 'cursor-pointer' : ''}`}
+                    >
                       <td className="py-3.5 px-2 text-[#11310C]/80 font-mono text-[11px] whitespace-nowrap">
                         <div>{formatDateBR(tx.date)}</div>
                         {tx.isCreditCard && tx.invoiceDueDateStr && (
@@ -742,6 +763,11 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
                             )}
                           </div>
                           <span className="font-extrabold text-[#11310C]">{tx.description}</span>
+                          {(tx.items?.length || 0) > 0 && (
+                            <span className="text-[9px] font-bold text-[#11310C] px-1.5 py-0.5 rounded border border-[#11310C]/15 whitespace-nowrap">
+                              {tx.items!.length} {tx.items!.length === 1 ? 'item' : 'itens'}
+                            </span>
+                          )}
                           {tx.isProjectedSubscription && (
                             <span className="text-[9px] font-bold uppercase tracking-wider text-[#11310C]/70 border border-dashed border-[#11310C]/30 px-1.5 py-0.5 rounded">
                               Prevista
@@ -789,6 +815,10 @@ export const ExtratoView: React.FC<ExtratoViewProps> = ({
             </table>
           </div>
         </div>
+      )}
+
+      {itemsTx && onSaveItems && (
+        <PurchaseItemsPanel tx={itemsTx} onClose={() => setItemsTx(null)} onSave={(items) => onSaveItems(itemsTx.id, items)} />
       )}
     </div>
   );

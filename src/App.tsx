@@ -29,7 +29,7 @@ import {
 } from './data/mockData';
 import { CurrencyExchange, Transaction, SpreadsheetConnection, FinancialGoal, Debtor, TaxSettings, MonthSummaryData, AuthErrorInfo, UserProfile, Subscription, SubscriptionMonthPayment, NewRecurringCharge } from './types';
 import { initAuth, googleSignIn, logout, parseAuthError } from './lib/auth';
-import { loadFinanceData, insertTransaction, insertSubscription, updateSubscription, deleteSubscription, setSubscriptionActive, setCardLimit, setCardInvoicePaid, insertExchange, addStockPurchase, insertDebtorEntry, insertCard, saveBalanceSnapshot, createBalanceAccount, updateBalanceAccount, deleteBalanceAccount } from './lib/financeRepository';
+import { loadFinanceData, insertTransaction, insertSubscription, updateSubscription, deleteSubscription, setSubscriptionActive, setCardLimit, setCardInvoicePaid, insertExchange, addStockPurchase, insertDebtorEntry, insertCard, saveTransactionItems, saveBalanceSnapshot, createBalanceAccount, updateBalanceAccount, deleteBalanceAccount } from './lib/financeRepository';
 import { QuickForm, parseMoney } from './components/QuickForm';
 import { LoginScreen } from './components/LoginScreen';
 import { PaymentRemindersModal } from './components/PaymentRemindersModal';
@@ -542,6 +542,33 @@ export function App() {
     await fetchLiveSheets();
   };
 
+  // Parte de uma compra que outra pessoa vai pagar: entra como dívida dela em Devedores.
+  const handleAddSharedDebts = async (entries: { borrowerName: string; amount: number; description: string }[]) => {
+    for (const e of entries) await insertDebtorEntry({ borrowerName: e.borrowerName, description: e.description, amount: e.amount, movement: 'pegou' });
+    await fetchLiveSheets();
+  };
+
+  const handleSaveItems = async (transactionId: string, items: { description: string; amount: number; category: string }[]) => {
+    await saveTransactionItems(transactionId, items);
+    await fetchLiveSheets();
+  };
+
+  // Conta de cada cartão, pelo que já foi lançado (cada cartão sempre debita da mesma conta).
+  const accountByPayment = useMemo(() => {
+    const counts = new Map<string, Map<string, number>>();
+    for (const tx of transactions) {
+      const pm = (tx.paymentMethod || '').trim();
+      const acc = (tx.account || '').trim();
+      if (!pm || !acc || !/cart[aã]o/i.test(pm)) continue;
+      if (!counts.has(pm)) counts.set(pm, new Map());
+      const m = counts.get(pm)!;
+      m.set(acc, (m.get(acc) || 0) + 1);
+    }
+    const out: Record<string, string> = {};
+    counts.forEach((m, pm) => { out[pm] = [...m.entries()].sort((a, b) => b[1] - a[1])[0][0]; });
+    return out;
+  }, [transactions]);
+
   const handleUpdateMonthSummary = (monthKey: string, updated: Partial<MonthSummaryData>) => {
     setMonthsData((prev) => {
       const current = prev[monthKey] || prev['Agosto 2026'];
@@ -874,6 +901,7 @@ export function App() {
                 monthsList={monthsList}
                 subscriptions={subscriptions}
                 creditCards={creditCards}
+                onSaveItems={handleSaveItems}
               />
             )}
 
@@ -905,6 +933,9 @@ export function App() {
         selectedMonth={selectedMonth}
         accountOptions={[...new Set(transactions.map((tx) => tx.account).filter((a): a is string => Boolean(a)))]}
         paymentOptions={['PIX', ...creditCards.map((card) => card.name)]}
+        accountByPayment={accountByPayment}
+        debtorNames={[...new Set(debtors.map((d) => d.borrowerName).filter(Boolean))]}
+        onAddDebts={handleAddSharedDebts}
       />
 
       <QuickForm

@@ -203,3 +203,22 @@ create policy "own rows delete" on public.currency_exchanges for delete to authe
 
 -- Accounts that were closed: hidden from new balance entries, history kept
 alter table public.balance_accounts add column archived boolean not null default false;
+
+-- Itens de uma compra: o que foi cada coisa, com valor e categoria próprios
+create table public.transaction_items (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete cascade default auth.uid(),
+  transaction_id uuid not null references public.transactions(id) on delete cascade,
+  description text not null default '',
+  amount numeric(14,2) not null default 0,
+  category text,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index transaction_items_user_idx on public.transaction_items (user_id);
+create index transaction_items_tx_idx on public.transaction_items (transaction_id);
+alter table public.transaction_items enable row level security;
+create policy "own rows select" on public.transaction_items for select to authenticated using ((select auth.uid()) = user_id);
+create policy "own rows insert" on public.transaction_items for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "own rows update" on public.transaction_items for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "own rows delete" on public.transaction_items for delete to authenticated using ((select auth.uid()) = user_id);

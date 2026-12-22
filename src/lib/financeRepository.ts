@@ -20,7 +20,7 @@ async function selectAll<T = any>(table: string, order: string[] = ['sort_order'
  * tabs, so the existing business rules (card invoice dates, projections...) apply unchanged.
  */
 export async function loadFinanceData() {
-  const [transactions, cards, subscriptions, accounts, snapshots, debtors, investments, invoicePayments, exchanges, quotes] = await Promise.all([
+  const [transactions, cards, subscriptions, accounts, snapshots, debtors, investments, invoicePayments, exchanges, quotes, items] = await Promise.all([
     selectAll('transactions'),
     selectAll('cards'),
     selectAll('subscriptions'),
@@ -31,6 +31,8 @@ export async function loadFinanceData() {
     selectAll('card_invoice_payments', ['paid_at']),
     selectAll('currency_exchanges', ['date']),
     loadQuotes(),
+    // Itens das compras: se a tabela ainda não existir, o app segue sem eles.
+    selectAll('transaction_items').catch(() => [] as any[]),
   ]);
 
   const rows: SheetRowsById = {};
@@ -114,6 +116,16 @@ export async function loadFinanceData() {
       return pct ? { ...tx, cashbackAmount: Math.round(tx.amount * pct) / 100 } : tx;
     });
   }
+  // Itens de cada compra (o que foi cada coisa, com categoria própria).
+  const itemsByTx = new Map<string, any[]>();
+  for (const it of items) {
+    const key = String(it.transaction_id);
+    if (!itemsByTx.has(key)) itemsByTx.set(key, []);
+    itemsByTx.get(key)!.push({ id: String(it.id), description: str(it.description), amount: Number(it.amount) || 0, category: str(it.category) });
+  }
+  if (itemsByTx.size) {
+    data.transactions = (data.transactions || []).map((tx: any) => (itemsByTx.has(String(tx.id)) ? { ...tx, items: itemsByTx.get(String(tx.id)) } : tx));
+  }
   data.balanceAccounts = accounts.map((a: any) => ({
     id: String(a.id),
     name: str(a.name),
@@ -190,6 +202,17 @@ export async function insertTransaction(tx: Omit<Transaction, 'id'>) {
     sort_order: Math.floor(Date.now() / 1000),
   });
   if (error) throw new Error(`Não foi possível salvar o lançamento: ${error.message}`);
+}
+
+/** Troca a lista de itens de uma compra pela lista nova (lista vazia apaga todos). */
+export async function saveTransactionItems(transactionId: string, items: { description: string; amount: number; category: string }[]) {
+  const { error: delError } = await supabase.from('transaction_items').delete().eq('transaction_id', transactionId);
+  if (delError) throw new Error(`Não foi possível salvar os itens: ${delError.message}`);
+  if (!items.length) return;
+  const { error } = await supabase.from('transaction_items').insert(
+    items.map((it, i) => ({ transaction_id: transactionId, description: it.description, amount: it.amount, category: it.category || null, sort_order: i }))
+  );
+  if (error) throw new Error(`Não foi possível salvar os itens: ${error.message}`);
 }
 
 export interface SubscriptionInput {
