@@ -1,11 +1,13 @@
 import { subscriptionPriceForMonth } from './subscriptions';
-import { CreditCardSheet, Subscription, SubscriptionMonthPayment, Transaction } from '../types';
+import { CreditCardSheet, Debtor, Subscription, SubscriptionMonthPayment, Transaction } from '../types';
 import { getCardInvoicePaymentKey, getSubscriptionPaymentKey } from './subscriptions';
 
 export interface PaymentReminder {
   id: string;
   name: string;
-  kind: 'Conta recorrente' | 'Fatura de cartão';
+  kind: 'Conta recorrente' | 'Fatura de cartão' | 'Cobrar dívida';
+  /** Texto extra (ex.: o que a pessoa está devendo). */
+  detail?: string;
   amount: number;
   dueDate: string;
   daysUntilDue: number;
@@ -39,7 +41,8 @@ export function buildPaymentReminders(
   subscriptionPayments: Record<string, SubscriptionMonthPayment>,
   cards: CreditCardSheet[],
   paidCardInvoices: Record<string, boolean>,
-  transactions: Transaction[] = []
+  transactions: Transaction[] = [],
+  debtors: Debtor[] = []
 ): PaymentReminder[] {
   const todayAtMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const reminders: PaymentReminder[] = [];
@@ -76,6 +79,31 @@ export function buildPaymentReminders(
       amount: card.currentInvoice,
       dueDate: `${dueDate.getFullYear()}-${String(dueDate.getMonth() + 1).padStart(2, '0')}-${String(dueDate.getDate()).padStart(2, '0')}`,
       daysUntilDue: Math.round((dueDate.getTime() - todayAtMidnight.getTime()) / 86400000),
+    });
+  });
+
+  // Dívidas com vencimento (a fatura da compra dividida): lembrar de cobrar na véspera e no dia.
+  const owedByPerson = new Map<string, number>();
+  debtors.forEach((d) => {
+    const key = normalize(d.borrowerName);
+    const signed = d.movement === 'pagou' ? -d.transactionAmount : d.transactionAmount;
+    owedByPerson.set(key, (owedByPerson.get(key) || 0) + signed);
+  });
+  debtors.forEach((d) => {
+    if (d.movement === 'pagou' || !d.dueDate || !(d.transactionAmount > 0)) return;
+    if ((owedByPerson.get(normalize(d.borrowerName)) || 0) <= 0.004) return; // a pessoa já acertou tudo
+    const [y, m, day] = d.dueDate.split('-').map(Number);
+    const due = new Date(y, m - 1, day);
+    const daysUntilDue = Math.round((due.getTime() - todayAtMidnight.getTime()) / 86400000);
+    if (daysUntilDue < 0 || daysUntilDue > 1) return;
+    reminders.push({
+      id: `debt:${d.id}`,
+      name: `Cobrar ${d.borrowerName}`,
+      kind: 'Cobrar dívida',
+      detail: d.description,
+      amount: d.transactionAmount,
+      dueDate: d.dueDate,
+      daysUntilDue,
     });
   });
 

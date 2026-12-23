@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { AnimatePresence, motion } from 'motion/react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
-import { ManualRegistrationModal } from './components/ManualRegistrationModal';
+import { ManualRegistrationModal, SharedDebtInput } from './components/ManualRegistrationModal';
 import { DashboardView } from './components/DashboardView';
 import { ResumoView, BalanceAccountInfo } from './components/ResumoView';
 import { RendimentosView } from './components/RendimentosView';
@@ -13,7 +13,7 @@ import { DividasView } from './components/DividasView';
 import { MetasView } from './components/MetasView';
 import { ConfiguracoesView } from './components/ConfiguracoesView';
 import { ExtratoView } from './components/ExtratoView';
-import { getTransactionAllocatedMonthLabel, getCurrentMonthLabel, getMonthLabelFromIsoDate } from './utils/sheetParser';
+import { getTransactionAllocatedMonthLabel, getCurrentMonthLabel, getMonthLabelFromIsoDate, calculateEffectiveInvoiceDate } from './utils/sheetParser';
 
 import {
   MOCK_TRANSACTIONS,
@@ -525,8 +525,8 @@ export function App() {
   const currentMonthSummary = monthsData[selectedMonth] || monthsData[getCurrentMonthLabel()] || monthsData['Setembro 2026'] || monthsData['Agosto 2026'];
 
   const paymentReminders = useMemo(
-    () => buildPaymentReminders(new Date(), getCurrentMonthLabel(), subscriptions, subscriptionPayments, creditCards, cardInvoicePayments, transactions),
-    [subscriptions, subscriptionPayments, creditCards, cardInvoicePayments, transactions]
+    () => buildPaymentReminders(new Date(), getCurrentMonthLabel(), subscriptions, subscriptionPayments, creditCards, cardInvoicePayments, transactions, debtors),
+    [subscriptions, subscriptionPayments, creditCards, cardInvoicePayments, transactions, debtors]
   );
   useEffect(() => {
     if (didInitialSync && !reminderShown.current) {
@@ -543,8 +543,13 @@ export function App() {
   };
 
   // Parte de uma compra que outra pessoa vai pagar: entra como dívida dela em Devedores.
-  const handleAddSharedDebts = async (entries: { borrowerName: string; amount: number; description: string }[]) => {
-    for (const e of entries) await insertDebtorEntry({ borrowerName: e.borrowerName, description: e.description, amount: e.amount, movement: 'pegou' });
+  const handleAddSharedDebts = async (entries: SharedDebtInput[]) => {
+    for (const e of entries) {
+      // No cartão, cobrar até o vencimento da fatura dessa compra (é quando o lembrete aparece).
+      const timing = calculateEffectiveInvoiceDate(e.purchaseDate, e.account || '', e.paymentMethod, creditCards);
+      const dueDate = timing.isCreditCard ? timing.effectiveExpenseDate : undefined;
+      await insertDebtorEntry({ borrowerName: e.borrowerName, description: e.description, amount: e.amount, movement: 'pegou', dueDate });
+    }
     await fetchLiveSheets();
   };
 

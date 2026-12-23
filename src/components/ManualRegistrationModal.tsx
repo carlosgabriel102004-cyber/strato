@@ -8,6 +8,10 @@ export interface SharedDebtInput {
   borrowerName: string;
   amount: number;
   description: string;
+  /** Data da compra e forma de pagamento: dão o vencimento da fatura, quando cobrar a pessoa. */
+  purchaseDate: string;
+  paymentMethod: string;
+  account?: string;
 }
 
 interface ManualRegistrationModalProps {
@@ -131,7 +135,16 @@ export const ManualRegistrationModal: React.FC<ManualRegistrationModalProps> = (
         await onAddTransaction(base);
       }
       if (canShare && shares.length > 0 && onAddDebts) {
-        await onAddDebts(shares.map((sh) => ({ borrowerName: sh.name.trim(), amount: Math.round(parseMoney(sh.amount) * 100) / 100, description: description.trim() })));
+        await onAddDebts(
+          shares.map((sh) => ({
+            borrowerName: sh.name.trim(),
+            amount: Math.round(parseMoney(sh.amount) * 100) / 100,
+            description: description.trim(),
+            purchaseDate: date,
+            paymentMethod,
+            account: (derivedAccount || account).trim() || undefined,
+          }))
+        );
       }
     } catch (err: any) {
       setSubmitError(err?.message || 'Não foi possível salvar o lançamento.');

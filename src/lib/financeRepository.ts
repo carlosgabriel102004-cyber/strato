@@ -73,8 +73,8 @@ export async function loadFinanceData() {
 
   // Devedores: Devedor | Descrição | valor | pagou / pegou | ... | id (col 7)
   rows['sheet-devedores'] = [
-    ['Devedor', 'Descrição', 'valor', 'pagou / pegou', '', '', '', 'id'],
-    ...debtors.map((d) => [str(d.borrower_name), str(d.description), str(d.amount), d.movement === 'pagou' ? 'Pagou' : 'Pegou', '', '', '', str(d.id)]),
+    ['Devedor', 'Descrição', 'valor', 'pagou / pegou', '', '', '', 'id', 'vencimento'],
+    ...debtors.map((d) => [str(d.borrower_name), str(d.description), str(d.amount), d.movement === 'pagou' ? 'Pagou' : 'Pegou', '', '', '', str(d.id), str(d.due_date)]),
   ];
 
   // Investimentos: TICKER | NAME | CLASSE | qtd | preço médio | preço atual | variação | % | aplicado | atual | (K1) | id
@@ -295,9 +295,11 @@ export async function addStockPurchase(p: { ticker: string; name: string; assetC
   }
 }
 
-export async function insertDebtorEntry(d: { borrowerName: string; description: string; amount: number; movement: 'pegou' | 'pagou' }) {
+export async function insertDebtorEntry(d: { borrowerName: string; description: string; amount: number; movement: 'pegou' | 'pagou'; dueDate?: string }) {
   const { error } = await supabase.from('debtor_entries').insert({
     borrower_name: d.borrowerName, description: d.description, amount: d.amount, movement: d.movement, sort_order: nextOrder(),
+    // Só manda o vencimento quando existe, para o registro comum não depender da coluna nova.
+    ...(d.dueDate ? { due_date: d.dueDate } : {}),
   });
   if (error) throw new Error(`Não foi possível salvar o registro: ${error.message}`);
 }

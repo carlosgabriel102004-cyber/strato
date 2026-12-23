@@ -222,3 +222,6 @@ create policy "own rows select" on public.transaction_items for select to authen
 create policy "own rows insert" on public.transaction_items for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy "own rows update" on public.transaction_items for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "own rows delete" on public.transaction_items for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- Vencimento de uma dívida (a fatura da compra dividida): o app lembra de cobrar na véspera e no dia
+alter table public.debtor_entries add column due_date date;

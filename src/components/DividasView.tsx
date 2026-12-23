@@ -247,6 +247,11 @@ export const DividasView: React.FC<DividasViewProps> = ({
                       </td>
                       <td className="py-3.5 px-3 text-[#11310C]/80 font-medium">
                         {debtor.description || 'Sem descrição'}
+                        {debtor.movement !== 'pagou' && debtor.dueDate && (
+                          <span className="block text-[10px] font-bold text-[#11310C]/50 mt-0.5">
+                            Cobrar até {debtor.dueDate.split('-').reverse().join('/')}
+                          </span>
+                        )}
                       </td>
                       <td className={`py-3.5 px-3 text-right font-extrabold font-mono text-sm ${
                         isPagou ? 'text-emerald-800' : 'text-amber-900'
